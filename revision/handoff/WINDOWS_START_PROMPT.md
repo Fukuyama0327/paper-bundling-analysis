@@ -1,3 +1,5 @@
+> 2026-12-29: この文書は初回移行用。受領・初回確認後の担当依頼は [WINDOWS_COMPUTE_START.md](WINDOWS_COMPUTE_START.md)、現在の分担は [COLLABORATION.md](COLLABORATION.md) を使う。
+
 このチャットは既存の遠隔PJ「win-bundling」における、paper-bundling-analysisの査読対応の引継ぎ先です。ユーザーはMacをしばらく使えなくなるため、Windows主体の解析・統合と、Mac/スマホからの状況確認を希望しています。
 
 最初は読み取り専用の環境確認をしてください。期待するPJフォルダは C:\Users\shunf\paper-bundling-analysis、originは https://github.com/Fukuyama0327/paper-bundling-analysis.git です。移行用ブランチは codex/windows-revision-handoff です。まずホスト名、cwd、実際のorigin、branch、HEAD、未コミット変更を確認し、既存ファイル・他担当・長時間ジョブを変更しないでください。pullやcheckoutで既存変更を上書きしないでください。

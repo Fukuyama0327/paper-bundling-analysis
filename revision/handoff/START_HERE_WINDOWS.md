@@ -1,5 +1,7 @@
 # Windows主体で査読対応を再開する
 
+> 2026-12-29更新: 資料・環境の初回確認は完了し、現在はClaudeが査読・文章案、Windowsが計算・数式と統合窓口を担当する。[現行分担](COLLABORATION.md)・[担当表](review_assignments.csv)・[Windows担当の依頼文](WINDOWS_COMPUTE_START.md)を先に読む。以下は初回移行時の手順・経緯として保持する。
+
 ユーザー方針: Macはしばらく使えなくなるため、解析・統合はWindows主体に切り替える。Macは遠隔PJの確認用にも使う。既存のアプリ内リモートPJ **win-bundling** を使用する。
 
 ## 確認できた接続先
