@@ -1,0 +1,24 @@
+study,source,statement,pdf_pages,level,section
+Qiao 2019,R007,10年分のデータ、分析対象、最適化枠組みと貪欲法,21,本文,A;D;L04
+Qiao 2019,R007,束ねる事業数が増えると多くの工種で応札者が減り、Trafficは逆,122;128,本文,A
+Qiao 2019,R007,規模の経済と競争低下のトレードオフ,31;142,本文,A
+Ridderstedt & Nilsson 2022,VTI Working Paper 2022:4,規模の経済は強いが逓減,1;31;32,WP本文,A
+Ridderstedt & Nilsson 2022,VTI Working Paper 2022:4,箇所数と工種数の増加で費用増。箇所間の広がりは有意でない,24;31;32,WP本文,A
+Ridderstedt & Nilsson 2022,VTI Working Paper 2022:4,規模・箇所数・工種数は応札確率に影響せず、輸送距離と箇所間の広がりは低下させる（本文案では未使用）,31,WP本文,—
+Assaf et al. 2024,R006,C1 競争制限、C2 契約保証、C25 地元業者,7,本文,A
+Assaf et al. 2024,R006,O26 小規模案件は束ねると応札者を引き寄せ得る,6,本文,A
+Assaf & Assaad 2023,R005,4つの重要要因,1,本文,B
+Assaf & Assaad 2023,R005,環境許認可、交通・工事規制を含む要因表,8,本文,B
+Qiao et al. 2026,R011,候補事業の契約への割当、総費用最小化、貪欲法、類似度は費用関数に入る,5;6;7,本文,B;D;L04
+Qiao et al. 2026,R011,費用・工期超過確率の制約は追加条件,7,本文,B
+Shrestha et al. 2025,Tennessee DOT RES2024-08,適合性スコアの5要素,6;21;24,本文,B
+Arachi et al. 2022,CEIS Research Paper 548,標本、値引き率、遅延、費用超過の結果,2;4;9;17;18,WP本文,C;L04
+van de Goorberg et al. 2024,https://doi.org/10.3390/standards4030006,質問票、代表参加、要件作成への関与、モニタリング,公開HTML §1–5,本文（補助エージェントが読み取り）,C
+Bel & Sebő 2021,https://doi.org/10.1177/1078087419839492,小規模人口と上位政府への委任で費用面の利点,—,要旨,C
+Miralinaghi et al. 2022,https://doi.org/10.1111/mice.12740,二層モデル、事業費と旅行時間,—,要旨,D
+Gooijer 2024,TU Delft修士論文,クラスタ戦略のシミュレーション比較。15橋の記述は現稿から,—,要旨,D;L04
+Kandula & Wright 1997,https://doi.org/10.1061/(ASCE)1076-0342(1997)3:4(160),道路維持の地区設計（経路を考慮）,—,要旨,E
+Muyldermans et al. 2003,https://doi.org/10.1057/palgrave.jors.2601626,凍結防止・道路維持の地区設計,—,要旨,E
+Haugland et al. 2007,R008; Pomes et al. 2025,需要が不確実な段階で配送地区を設計,R008: 9;32 / Pomes: 2,二次,E;L04
+Diglio et al. 2020,https://doi.org/10.1007/s10479-020-03631-7,二段階確率計画、コンパクト性と均衡,Pomes: 3,要旨・二次,E;L04
+Pomes et al. 2025,https://doi.org/10.1007/s10479-024-06459-7,多段階確率計画、コンパクト性（割当費用）と均衡、需要と費用が確率的,1;2;3;4;8,本文,E;L04

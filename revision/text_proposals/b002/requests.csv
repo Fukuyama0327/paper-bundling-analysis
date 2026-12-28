@@ -1,0 +1,2 @@
+request_id,review_ids,question,needed_artifact,acceptance_criteria,priority,dependency,status
+CE-005,R2-L03;R2-M02,同じ割当と同じLの下で、補修需要を互いに束ねられないグループに分けて数えると、期待契約件数は分けない場合以上になるか。根拠の見込みは ceil(a/L)+ceil(b/L) >= ceil((a+b)/L)。,確認または修正案（短い証明）,任意のグループ分けと従属の有無に対する成立条件を明記。数値計算は不要,中,なし,open
