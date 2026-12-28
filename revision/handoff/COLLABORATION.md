@@ -1,6 +1,6 @@
 # 査読対応の分担と受け渡し
 
-作成: 2026-12-29。今回のユーザー方針は「査読・文章の修正案はClaude、計算・数式関連はWindows」。旧教本のMac中心の役割例より、この方針を優先する。
+作成・更新: 2026-12-29。今回のユーザー方針は「査読・文章の修正案とCodex作成コードのレビューはClaude、計算・数式関連と実装・修正・再検証はWindows」。旧教本のMac中心の役割例より、この方針を優先する。コードレビューの担当追加は著者の明示指示による。[コードレビューの受け渡し](CODE_REVIEW.md)も参照する。
 
 この文書は現在の分担の入口。[36項目の担当表](review_assignments.csv)、[Claudeへの依頼文](CLAUDE_START.md)、[Windowsへの依頼文](WINDOWS_COMPUTE_START.md)を合わせて使う。今回は引継ぎと連携方針の整備であり、新しい分析や本文修正の完了を意味しない。
 
@@ -8,14 +8,16 @@
 
 | 担当ID | 担当 | 最初の成果物 | 編集する場所 |
 |---|---|---|---|
-| `claude_editor` | 査読の論点整理、既往研究・制度資料の精読、RQ・構成・Discussion・回答書・英語修正文案 | 章別修正案、根拠表、計算担当への依頼一覧 | 自分のGitブランチの `revision/text_proposals/` とOneDriveの自分の領域 |
-| `windows_chatgpt` | CTMC・期待契約件数・異質性等の数式、推定・感度・シミュレーション・最適化・空間診断、再現可能な結果 | 技術的な可否・実施範囲のメモ、検証済みの数値と結果説明 | 専用worktreeの自分のブランチ、OneDriveの自分の領域 |
+| `claude_editor` | 査読の論点整理、既往研究・制度資料の精読、RQ・構成・Discussion・回答書・英語修正文案、Codex作成コードの独立レビュー | 章別修正案、根拠表、計算担当への依頼一覧、コードの指摘と修正案 | 自分のGitブランチの `revision/text_proposals/`・`revision/code_reviews/` とOneDriveの自分の領域 |
+| `windows_chatgpt` | CTMC・期待契約件数・異質性等の数式、推定・感度・シミュレーション・最適化・空間診断、実装・実行・修正・再検証、再現可能な結果 | 技術的な可否・実施範囲のメモ、検証済みの数値と結果説明、レビュー対象の差分と検証根拠、指摘への対応 | 専用worktreeの自分のブランチ、OneDriveの自分の領域 |
 | `windows_chatgpt`（統合窓口） | Claude案と計算結果を照合、査読表と回答書の対応・図表・数値・行番号を統合 | 対応状況と統合差分 | 採用内容を統合するブランチ。候補案とは区別 |
 | 著者 | 保留事項、論文の主張、追加分析範囲、最終提出内容の判断 | 採否・方針の決定 | 決定履歴に記録 |
 
 Claudeの実行ホスト・チャットはまだ確認していない。Macが使えなくても進められるよう、Windowsで共有フォルダを読めるClaudeを基本の想定とする。クラウド上のClaudeには手元のOneDrive/Gitが自動で見えると仮定せず、実際に接続・添付できた資料だけを受領済みとする。
 
 「担当」は主担当であり、相手が何も確認しないという意味ではない。Claudeは計算結果を文章として誤解なく説明できるかを確認し、Windowsは採用する数式・数値・単位・比較条件を原典と実行結果へ戻って確認する。
+
+コードレビューでは、Claudeが仕様・数式・入力の版・差分・検証結果に戻り、数式と実装の対応、入力条件、テストの妥当性、結果の解釈を独立に確認する。Claudeは指摘と修正案を返し、コードへの反映・実行・再検証はWindowsが担当する。レビュー完了と計算結果の検証完了は別に記録する。担当追加だけでClaudeへの送信・受領やレビュー開始を完了扱いにしない。
 
 ## 2. 正本と現在の資料
 
@@ -38,7 +40,7 @@ Claudeの実行ホスト・チャットはまだ確認していない。Macが�
 
 GitHubは公開リポジトリ。追加する文献PDF・原データ・私的な連絡・PC別設定はOneDriveに置く。以前に公開を了承された提出資料の扱いを、新規文献PDFの公開許可へ拡大しない。
 
-各Git checkout・worktreeはOneDriveの外に置く。Windowsの受領worktreeは現在detached HEADなので、編集前に専用ブランチを作る。推奨名はWindows `codex/revision-compute`、Claude `claude/revision-text`、統合 `codex/revision-integration`。既存なら状態を確認して再利用・別名を選ぶ。別担当は別worktree、または別checkoutを使い、同じフォルダでcheckoutを切り替えない。
+各Git checkout・worktreeはOneDriveの外に置く。Windowsの受領worktreeは当初detached HEADだったため、編集は専用ブランチで行う。推奨名はWindows `codex/revision-compute`、Claude `claude/revision-text`、統合 `codex/revision-integration`。既存なら状態を確認して再利用・別名を選ぶ。別担当は別worktree、または別checkoutを使い、同じフォルダでcheckoutを切り替えない。
 
 Claudeはまず `revision/text_proposals/` に章別Markdown・修正前後対照・回答案を作る。数式を変える案は依頼として渡す。Windowsは計算コード・技術メモを編集する。両者が `main_en.tex`、`review_table.csv` を並行編集しない。採用後に統合担当が英語稿・査読表へ反映する。査読原文、訳、著者コメントは保持し、新しい状態は別の担当表・回答案で管理する。
 
@@ -49,7 +51,8 @@ Claudeはまず `revision/text_proposals/` に章別Markdown・修正前後対�
 共有ルートの配置:
 
 ```text
-00_coordination/chatgpt/cooperation-v001/   今回の方針キット（確定後は不変）
+00_coordination/chatgpt/cooperation-v001/   初回の方針キット（発行済み・不変）
+00_coordination/windows_chatgpt/cooperation-v002/ コードレビュー担当を追加した現行キット
 00_coordination/windows_chatgpt/            統合判断・決定履歴
 40_research/claude_editor/<batch>/          文案、文献根拠、Windowsへの依頼
 40_research/windows_chatgpt/<batch>/        数式、実験仕様、Claudeへの結果説明
@@ -66,6 +69,8 @@ Claudeの提出単位は、対応ID・対象章/段落・現行表現・提案�
 
 Windowsの提出単位は、対応ID・式/記号/仮定・入力hash・code commit・実行コマンド・環境・シナリオ・表/図/ログのパス・数値の検証方法・解釈と限界。目的値、下界、実測gap、停止理由、第一/第二目的の許容差を記録し、「計算実行」「検証済み」「本文採用」を区別する。
 
+コードレビュー依頼には、仕様と未合意点、base/head commit、対象差分、入力の版・hash、実行条件、テスト・検算結果をそろえる。Claudeは `CR-*` の指摘ID、重大度、ファイル・行、根拠、修正案、再検証条件を自分のレビュー成果物に残す。Windowsは同じIDに修正commitと再検証結果を返す。詳しくは [CODE_REVIEW.md](CODE_REVIEW.md)。査読表は36項目のまま保持し、コードレビューは横断担当として扱う。
+
 確定時は自分の出力を固定し、共有ルート基準の相対パス・bytes・SHA-256・root_id・actor・batch_id・Git commitをmanifestに記載、manifest実体のSHA-256をREADYに入れて最後に発行する。受領側は実体を照合して自分のreceiptを残す。到着順は保証されないのでREADYだけで受理しない。発行後の変更は新バッチにする。
 
 各担当のSTATUSには更新時刻（タイムゾーン付き）、実行ホスト、読んだキットの版、branch/commit、完了範囲、未解決依頼、成果物、次の作業を書く。Git/OneDriveはファイルの共有経路であり、ファイルを置くだけで相手が起動・読了する仕組みではない。自動監視は未設定。チャットで依頼するか、再開時に双方のSTATUSと未回答requestsを読む。
@@ -75,6 +80,7 @@ Windowsの提出単位は、対応ID・式/記号/仮定・入力hash・code com
 1. **Claude:** 査読表・著者コメント・提出PDFを読み、M02（目的は契約件数）、M14（市町村連携）、M15（構成短縮）とL01–L04（文献レビュー）の修正案を先に作る。RQ案、仮定表、パラメータ表の骨格も作れる。追加計算の数値はTBDで待つ。
 2. **Windows:** 既存58求解ログと主36ケースの対応確認、求解診断の不足一覧、異質性・非定常性・第二目的・CI・シミュレーション・道路診断・比較基準の技術仕様と計算量見通しを整理する。初回成果物は実施案であり、今回の引継ぎだけを根拠に大規模再計算を一括開始しない。
 3. **相互確認:** Claudeが説明・引用の不足を依頼、Windowsが数式・数値上の制約を返す。技術面が確認できた単位から著者と実施範囲を詰める。すでに許可された作業について再承認を求める必要はない。
+   Codexが実装した変更は仕様・差分・検証根拠を添えてClaudeのコードレビューへ渡す。Windowsが指摘を反映し再検証する。未レビュー・未解決の点は統合時に明示し、レビュー済みと報告しない。
 4. **統合:** 採用する案・結果の版を記録し、本文→図表→結論→ID別回答書をそろえる。結果が出る前の回答案を「追加分析した」と完成扱いにしない。
 
 ## 6. 維持する判断と技術上の注意

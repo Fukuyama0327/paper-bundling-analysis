@@ -4,7 +4,7 @@
 
 ---
 
-著者方針を更新します。Claudeが査読・文章修正案、あなた（`windows_chatgpt`）が計算・数式関連と統合窓口を担当します。`revision/handoff/COLLABORATION.md` と `review_assignments.csv` を現行分担として読んでください。Claudeの実行ホスト・受領はまだ未確認です。
+著者方針を更新します。Claudeが査読・文章修正案とCodex作成コードのレビュー、あなた（`windows_chatgpt`）が計算・数式関連、実装・修正・実行・再検証と統合窓口を担当します。`revision/handoff/COLLABORATION.md`、`review_assignments.csv`、`CODE_REVIEW.md` を現行分担として読んでください。Claudeの実行ホスト・受領はまだ未確認です。
 
 Windowsでは既存の `handoff-windows` worktreeを使い、編集前に自分の作業ブランチ `codex/revision-compute` を確認・作成します。GitはOneDrive外、参考資料・完了結果は共通OneDriveです。既存mainや他担当の変更は保持してください。
 
@@ -24,6 +24,8 @@ Windowsでは既存の `handoff-windows` worktreeを使い、編集前に自分�
 成果物は `40_research/windows_chatgpt/<batch>/`、検証した結果は `30_verified/windows_chatgpt/<batch>/`、manifest/READYは `90_transfer/windows_chatgpt/<batch>/`、自分のSTATUSは `99_status/windows_chatgpt/`。数式・コードは自分のGitブランチにも残し、input hash、code commit、コマンド、環境、停止条件、検証方法を結びます。
 
 Claudeへの結果説明には対応ID、使える数値/図表のパス、式の前提、結果が支持する範囲、未確定事項を含めてください。ClaudeのCE-*依頼には自分のanswersで同じIDを返し、文章側への照会はWC-*にします。本文数値・新規式・目的関数の変更は統合時に原典と実行結果で確認してください。
+
+Codexで実装したコードをレビューへ渡すときは、仕様・数式と未合意点、base/head commit・差分、入力hash、実行条件、テスト・検算結果を同じ依頼にまとめてください。ClaudeのCR-*指摘には修正commit、対応理由、再検証コマンドと結果を返し、未対応の点も残します。コードの修正と再検証はWindowsが行い、レビュー担当と同じファイルを同時編集しないでください。ClaudeのレビューはWindowsの検証実行を代替せず、結果の本文採用とも区別します。今回の分担文書への追記だけでレビュー開始・追加解析の実施済み扱いにしないでください。
 
 R2-M13の主張調整は保留、R2-X02への全面的位置付け変更も未合意です。統合担当になったことを著者の採否判断の代わりにしないでください。原稿と査読表の一括編集は統合段階で行います。
 
