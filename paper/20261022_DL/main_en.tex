@@ -1,0 +1,1627 @@
+% !TEX program = uplatex
+% !TEX root = main.tex
+
+\documentclass[Journal,letterpaper,InsideFigs,LineNumbers]{ascelike-new}
+
+% Japanese manuscripts should be compiled with upLaTeX and dvipdfmx.
+\usepackage[dvipdfmx]{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+
+
+\usepackage[dvipdfmx,colorlinks=true,citecolor=black,linkcolor=black,urlcolor=blue]{hyperref}
+\usepackage{pxjahyper}
+
+\newcommand{\argmin}{\mathop{\rm arg~min}\limits}
+\newcommand{\argmax}{\mathop{\rm arg~max}\limits}
+\newcommand{\E}{\mathrm{E}}
+
+
+\newcommand{\sectionstyle}[1]{%
+  {\normalfont\normalsize\bfseries
+   \ifthenelse{\boolean{NewProceedings}}{\rmfamily}{\sffamily}%
+   \MakeUppercase{#1}}%
+}
+
+\usepackage{bm}
+\usepackage{subcaption}
+
+\usepackage{amsfonts}
+
+\title{Optimal districting for contract bundling: evidence from bridge inspection data}
+
+
+
+\author{
+Shunichi Fukuyama\thanks{Department of Civil and Environmental Engineering, Tohoku University, 6-6-06, Aoba, Aramaki, Aoba, Sendai, Miyagi 980-8579, Japan. E-mail: fukuyama.shunichi.p3@dc.tohoku.ac.jp}, 
+Daijiro Mizutani\thanks{Department of Civil and Environmental Engineering, Tohoku University, 6-6-06, Aoba, Aramaki, Aoba, Sendai, Miyagi 980-8579, Japan. E-mail: daijiro.mizutani.a5@tohoku.ac.jp (corresponding author)}${}^\ast$, 
+Yuto Nakazato\thanks{Department of Civil and Environmental Engineering, Tohoku University, 6-6-06, Aoba, Aramaki, Aoba, Sendai, Miyagi 980-8579, Japan. E-mail: yuto.nakazato.a2@tohoku.ac.jp}, and
+Jinwoo Lee\thanks{Department of Civil and Environmental Engineering, Korea Advanced Institute of Science and Technology, 291 Daehak-ro, Yuseong-gu, Daejeon 34141, Republic of Korea. E-mail: jinwoo@kaist.ac.kr}
+}
+
+%\NameTag{Fukuyama}
+
+\begin{document}
+
+\maketitle
+
+
+
+\begin{abstract}
+% 本研究は，複数の橋梁補修案件を同一契約へ集約する契約バンドリングに着目し，行政界に依らない管理エリア設計を検討する．点検データから推定したマルコフ劣化モデルに基づき補修需要の年間発生確率を導出し，地域内橋梁数と同時発注上限から期待契約件数を閉形式で求め，これを最小化する地域分割モデルを構築した．宮城県内のRC橋5,525橋から補修需要発生確率を推定し，6市町が管理する322橋へ適用した．契約集約効果は100橋から300橋の範囲で大きく高まった．これは，現実で起こり得る集約規模で契約集約効果が発揮され得ることを実データから明らかにしたことを意味する．また，行政界に依らない管理エリアを設計することで，現行管理より期待契約件数を最大53.9\%低減できた．以上より，実データから推定した補修需要の下で，管理規模の拡大と行政界を越える橋梁の割当が契約集約機会を高め得ることを示した．
+Contract bundling can consolidate multiple bridge repair projects into fewer contracts, but opportunities for bundling may be constrained by existing administrative boundaries. This study develops a districting optimization framework that links stochastically arising bridge repair demands to the design of management areas for contract bundling. A continuous-time Markov chain deterioration model is estimated from inspection data and used to derive the stationary annual repair-demand probability for an individual bridge. The expected annual number of contracts is then formulated as a function of the number of bridges in a management area and the maximum number of bridges that can be included in one contract, and bridge assignments are optimized under a maximum within-area distance constraint.
+The framework is applied to 322 reinforced-concrete bridges managed by six municipalities in Miyagi Prefecture, Japan, using a repair-demand probability estimated from inspection histories of 5,525 bridges. In the management-scale analysis, under a bundling limit of five bridges per contract, the contract-consolidation effect increased substantially as the number of bridges in a management area increased from approximately 100 to 300. For 322 bridges, the expected number of contracts was 69.9\% lower than under individual procurement. Under the repair-demand probability estimated from these actual inspection data, the analysis indicates that substantial contract-bundling effects emerge at management scales on the order of several hundred bridges, a practically attainable range. In the subsequent districting optimization, all feasible combinations of the distance limit and number of management areas yielded fewer expected contracts than the current administrative districting. Specifically, for distance limits of 15–35 km, the minimum expected numbers of contracts over the considered management-area scenarios were 19.4–51.2\% lower than under the current administrative districting. These results further show that reconfiguring management areas across existing administrative boundaries can provide additional opportunities for contract consolidation under geographical constraints.
+\end{abstract}
+
+\begin{center}
+\textbf{Keywords:} districting optimization, infrastructure asset management,
+contract bundling, deterioration modeling, bridge management
+\end{center}
+
+\section{Introduction}
+
+In many countries, infrastructure is managed by individual managing entities, such as municipalities and management offices within organizations. However, the geographical management areas of these entities (e.g., administrative boundaries) are not necessarily defined from the perspective of infrastructure asset management. If asset management could instead be conducted without being constrained by these existing management areas, what would the optimal districting scheme be? This study addresses this question from the perspective of contract bundling.
+%現在，多くの国では，自治体や組織の管理事務所といった管理主体ごとにインフラが管理されている．しかし，各管理主体の地理的な管理区域（例えば行政界）は，必ずしもインフラアセットマネジメントの観点から定められたものではない．では，アセットマネジメントをこうした既存の管理区域にとらわれずに行えるとすれば，最適な管理エリアの区分はどのようなものになるだろうか．本研究では，この問いを契約バンドリングの観点から検討する．
+
+In bridge asset management, contract bundling refers to the practice of procuring multiple bridge repair projects under a single contract. For example, the Federal Highway Administration (FHWA) states that bundling similar projects can contribute to cost savings through economies of scale and more efficient procurement procedures \cite{fhwafactsheet}. In this study, we focus on the extent to which repair demands can be consolidated into fewer contracts through bundling and evaluate this potential using the expected number of contracts. Opportunities for bundling depend on how many bridges require repair within the same period and within the geographical scope in which they can be included in the same contract. For example, in Japan, municipalities generally procure repair works for the bridges under their respective management. Consequently, the range of bridges that can be included in the same contract is, in principle, limited to each entity's management area. Entities managing fewer bridges therefore have fewer opportunities to consolidate repair demands arising within the same period into a single contract. Moreover, even geographically close bridges are generally not included in the same contract if they are managed by different entities.
+%橋梁アセットマネジメントにおける契約バンドリング（contract bundling）とは，複数の橋梁補修案件を一つの契約に束ねて発注する手法である．例えば，米国連邦道路局（Federal Highway Administration: FHWA）は，類似案件のバンドリングが，規模の経済によるコスト削減や調達手続の効率化に寄与するとしている\cite{fhwafactsheet}．本研究では，バンドリングによって補修需要をどの程度少ない契約単位へ集約できるかに着目し，その可能性を期待契約件数によって評価する．
+%バンドリングの機会は，契約対象とし得る範囲内で，同じ期間に補修を必要とする橋梁がどの程度発生するかに依存する．日本では，市区町村がそれぞれの管理する橋梁について補修工事を発注しているため，同一契約に含め得る橋梁の範囲は，原則として各主体の管理区域に限定される．このため，管理橋梁数が少ない主体ほど，同一期間に発生する補修需要を一つの契約に集約する機会が限られる．また，地理的に近接する橋梁であっても，管理主体が異なれば，通常は同一契約の対象とならない．
+
+One possible approach to addressing this issue is for multiple managing entities to collaborate across administrative boundaries and jointly manage bridge assets and procure repair works. In Nebraska, USA, where individual counties may not be able to fully realize the benefits of bridge bundling, multiple counties have collaborated across administrative boundaries to bundle bridges into a single project \cite{fhwa2019}. In Japan, the Ministry of Land, Infrastructure, Transport and Tourism (MLIT) has promoted ``Strategic Management of a Group of Regional Infrastructures for Revitalization'' (group management) and identified wide-area collaboration across municipal boundaries as one form of this approach \cite{mlit2025gunmane}. However, when bridges managed by multiple municipalities are jointly managed and procured, how management areas should be designed to minimize the expected number of contracts under geographical constraints remains unclear.
+This question spans three research areas: infrastructure management under deterioration uncertainty, districting, and contract bundling for infrastructure projects. In infrastructure management under deterioration uncertainty, stochastic deterioration processes have been modeled \cite{Madanat1995,Prakash2021,Mizutani2026}, and the resulting models have been used as inputs for optimizing management policies \cite{Madanat1994,Mizutani2020,Nakazato2023,Mehranfar2025,Kivanc2025}. Districting research has systematically investigated methods for organizing geographical units into multiple districts \cite{kalcsics2019}. In contrast, studies on contract bundling for road infrastructure have addressed the formation of contract packages from a set of prespecified projects \cite{qiao2026}. However, to the best of our knowledge, no framework has linked stochastically arising bridge repair demands, estimated through stochastic deterioration modeling, with contract bundling and treated their integration as a management-area design problem.
+% この問題への対応として，複数の管理主体が行政界を越えて連携し，橋梁群を一体的に管理・発注することが考えられる．米国Nebraska州では，個々の郡では橋梁バンドリングの便益を十分に得られない場合があることから，複数郡が行政界を越えて橋梁を一つの事業に集約する取組が実施されている\cite{fhwa2019}．
+% 日本では，国土交通省が「地域インフラ群再生戦略マネジメント（群マネ）」を推進し，自治体の枠を越えた広域連携をその一類型として示している\cite{mlit2025gunmane}．
+% しかし，複数自治体の橋梁を一体的に管理・発注する場合に，どのように管理エリアを設計すれば，地理的制約の下で期待契約件数を最小化できるかは，明らかになっていない．
+% この問いは，劣化不確実性下でのインフラの維持管理モデリング，地域分割，インフラ事業の契約バンドリングというの三つの研究領域にまたがる．インフラ維持管理モデリングでは，確率的に劣化過程をモデル化し\cite{Madanat1995,Prakash2021,Mizutani2026}，その結果を入力としたマネジメントポリシーの最適化\cite{Madanat1994,Mizutani2020,Nakazato2023,Mehranfar2025,Kivanc2025}が研究されてきた．地域分割研究では，地理的な基本単位を複数の地区へ編成するための方法が体系的に研究されてきた\cite{kalcsics2019}．一方，道路インフラ分野の契約バンドリング研究は，あらかじめ選定された事業群から契約ロットを構成する方法を扱っている\cite{qiao2026}．しかし，確率的に発生する橋梁補修需要（確率モデルによる劣化過程モデリングにより推定される）と契約バンドリングを結び付け，管理エリアの設計問題として扱う枠組みは，確認した範囲では示されていない．
+
+
+Accordingly, this study aims to develop a districting optimization model that integrates repair demands arising from stochastic deterioration with contract-bundling rules, and to quantitatively evaluate the effects of contract consolidation through wide-area collaboration. The main contributions of this study can be summarized as follows:
+\begin{itemize}
+\item We propose an analytical framework that links stochastically arising repair demands to the design of management areas from the perspective of contract bundling.
+\item We formulate a districting optimization model that converts the repair-demand occurrence probability estimated from inspection data into the expected number of contracts, thereby incorporating future repair demands into contract bundling while determining the management areas themselves.
+\item Using actual bridge inspection data, we demonstrate that substantial contract-bundling effects can be achieved at practically feasible management scales of several hundred bridges, and quantitatively evaluate the additional bundling effects obtained by districting across existing administrative boundaries.
+\end{itemize}
+% そこで本研究は，確率的劣化に伴う補修需要と契約バンドリングルールを統合した地域分割最適化モデルを構築し，広域連携による契約集約効果を定量的に評価することを目的とする．この目的に対応した本研究の主な貢献は以下の3点に取りまとめられる：
+% \begin{itemize}
+% \item 確率的に発生する補修需要を，契約バンドリングの観点から管理エリア設計へ結び付ける分析枠組みを提示．%個別に発展してきた確率的維持管理，契約バンドリングおよび地域分割の３つの研究領域を統合．
+% \item 点検データから推定した補修需要発生確率を期待契約件数へ変換し，将来の補修需要を考慮した契約バンドリングと，管理エリア自体を決定する地域分割最適化の定式化．
+% \item 橋梁点検の実データに基づき，契約集約効果が数百橋規模という現実的に想定し得る管理規模で十分に顕在化することを示し，さらに行政界を越える地域分割による集約効果を定量化．%橋梁点検の実データに基づく，地域内橋梁数と期待契約件数の非線形な関係の解明，実務的な管理規模において集約効果が大きく高まる範囲の把握，およびこの規模効果を踏まえた既存行政界を越える地域分割の評価．
+% \end{itemize}
+
+The remainder of this paper is organized as follows. 
+The \sectionstyle{Literature Review} section reviews relevant previous studies and positions the contributions of this study within the existing literature.
+The \sectionstyle{Methodology} section details the problem setting, deterioration modeling, and districting optimization model, together with the assumptions underlying the modeling framework. 
+The subsequent \sectionstyle{Application Example} section presents an application to a
+group of bridges in Miyagi Prefecture, Japan, and discusses the results.
+Finally, the \sectionstyle{Conclusions} section summarizes the findings and limitations
+of this study and discusses directions for future research.
+%以降，\textbf{Literature Review}セクションで既往研究のレビューを行い，上記貢献の妥当性，新規性，独自性を確認する．\textbf{Methodology}セクションでは，問題設定，劣化モデリング，disricting optimization modelを詳述するとともにモデル化での仮定なども取りまとめる．続く\textbf{Application Example}セクションでは，日本の宮城県の橋梁群における適用事例を紹介し，方法論の有効性確認，結果の議論，リミテーションの整理などを行う．最後に\textbf{Conclusions}セクションで本研究で得られた知見を取りまとめ，今後の研究課題について述べる．
+
+
+\section{Literature Review}
+
+Studies on contract bundling for bridges and roads have examined both the effects of combining multiple projects into a single contract and the factors that should be considered when forming such bundles. \citeN{qiao2019} statistically analyzed highway and bridge projects in Indiana and examined the effects of bundling on unit costs, project duration, the number of bidders, and other contract outcomes. \citeN{assaf2023} and \citeN{assaf2024} analyzed actual infrastructure projects and identified and systematized key decision factors affecting bundling strategies, including geographical proximity, similarity in project type and size, and alignment of project timing. These studies have provided important insights into the effects of contract bundling and the factors that influence bundling decisions. However, they do not explicitly address how individual projects should be grouped into contracts as a decision problem.
+%橋梁や道路を対象とした契約バンドリングに関する研究では，複数事業を一つの契約に集約することの効果と，事業を束ねる際の判断基準が検討されてきた．Qiao\cite{qiao2019}は，インディアナ州の道路・橋梁プロジェクトを対象に，バンドルが単価，工期，入札者数などに与える影響を統計的に分析した．Assaf and Assaad\cite{assaf2023}およびAssaf et al.\cite{assaf2024}は，実際のインフラ事業の分析を通じて，地理的近接性，工種や規模の類似性，事業時期の整合性など，バンドリング戦略に影響する意思決定要因を抽出・体系化した．これらの研究はバンドリングの効果や判断要因を明らかにしているが，将来発生する補修需要をどのような管理範囲の下で集約するかという問題は扱っていない．
+
+Studies have also treated the formation of contract bundles as an explicit decision problem. \citeN{qiao2026} formulated the bundling of a set of road construction projects as a combinatorial optimization problem and derived bundling strategies using a greedy heuristic. However, their model assumes that the list of candidate projects is given in advance, and neither the stochastic emergence of future repair demands nor the design of management areas is included in the decision process. \citeN{gooijer2024}, focusing on the effects of spatial grouping, compared several maintenance clustering strategies through simulation using an abstract network containing 15 bridges selected from a database of Dutch bridges. However, the clustering strategies considered in that study were predefined, rather than optimized by forming the clusters themselves while evaluating their contract-bundling effects. Thus, existing bundling studies have primarily focused on forming contract bundles from given sets of projects or evaluating the effects of predefined clustering strategies.
+%契約ロットの構成を明示的な意思決定問題として扱う研究も行われている．Qiao et al.\cite{qiao2026}は，道路工事プロジェクト群を組合せ最適化問題として定式化し，貪欲ヒューリスティックによってバンドリング戦略を導出した．しかし，同研究では候補となるプロジェクトリストがあらかじめ与えられており，補修需要の確率的な発生過程と管理エリアの設計は意思決定の対象に含まれない．また，空間的なグループ化の効果に着目したGooijer\cite{gooijer2024}は，オランダの橋梁約85,000橋を対象に複数のクラスタリング戦略をシミュレーションで比較したが，分析対象はあらかじめ定義されたクラスタ戦略であり，契約集約効果を評価しながらクラスタ自体を形成する最適化ではない．このように，既存のバンドリング研究は，所与の事業群から契約ロットを構成する問題や，所与のクラスタ戦略の効果を主な対象としている．
+
+A related research area that explicitly addresses the design of management areas is districting. Districting problems have been studied in fields such as administrative planning, political redistricting, and logistics distribution to determine how geographical units should be organized into multiple districts. \citeN{kalcsics2019} systematically reviewed representative district-design criteria, including balance, contiguity, and compactness, together with mathematical approaches for incorporating these criteria. \citeN{webster2013}, focusing on political redistricting, examined criteria such as population equality, compactness, contiguity, and the preservation of communities of interest. \citeN{novaes2010} developed a continuous districting model for logistics distribution and demonstrated district formation that accounts for geographical barriers using Power Voronoi diagrams. These studies provide methods for designing spatial districts while considering geographical conditions and balance among districts. However, they do not use the expected number of contracts arising from stochastically generated repair demands within each district as a criterion for district design.
+%これに対して，管理エリア自体の設計に関係する研究領域として，地域分割（districting）問題がある．地域分割問題では，地理的な基本単位を複数の地区へ編成する方法が，行政計画，選挙区割り，物流配送などの分野で研究されてきた．Kalcsics and Rios-Mercado\cite{kalcsics2019}は，均衡性，接続性，コンパクト性などの代表的な地区設計基準と，それらを考慮した数理的手法を体系的に整理している．Webster\cite{webster2013}は政治区割りを対象に，人口均等性，コンパクト性，連続性，利害共同体の維持といった評価基準を検討した．また，Novaes et al.\cite{novaes2010}は物流配送を対象とする連続的な地域分割モデルを構築し，Power Voronoi図を用いて地理的障害を考慮した分割を示した．これらの研究は，地理的条件や地区間の均衡を考慮して空間的な地区を設計する方法を提供するが，地区内で確率的に発生する橋梁補修需要や，その需要を契約として集約した場合の期待契約件数を評価基準としていない．
+
+
+Because the repair demands considered in this study arise in the future and are therefore not known in advance, their underlying deterioration processes need to be modeled stochastically and linked to subsequent management decisions. In infrastructure asset management, Markov models have long been used both to represent stochastic deterioration and to optimize intervention policies, from early bridge management systems such as Pontis to recent network- and system-level studies \cite{Golabi1997,Mizutani2023,Nakazato2023,Kivanc2025}. For the present study, a continuous-time Markov chain (CTMC) is particularly suitable because it can accommodate unequal inspection intervals in deterioration modeling, while its state-transition probabilities can subsequently be used as inputs to management optimization \cite{Mizutani2023}. At the network, system, and portfolio levels, Markov-based intervention optimization has been extended to coordinate decisions across multiple assets and to account for economic, structural, and spatial interdependencies \cite{Medury2013,Mizutani2020,Nakazato2023,Kivanc2025,Dai2026}. However, these studies generally take the asset portfolio under a given jurisdiction or management system as given and optimize intervention decisions for the assets within that portfolio, rather than treating the management-area configuration itself as a decision variable. Extending this spatial perspective, \citeN{Mizutani2025} optimized spare-parts depot locations by considering stochastic facility failures together with network distances to failure locations. Meanwhile, deterioration modeling has also begun to extend beyond individual administrative jurisdictions. \citeN{Chen2025} developed a collaborative framework for sharing deterioration information across jurisdictions while accounting for inter-jurisdictional heterogeneity, whereas \citeN{Obonguta2026} evaluated the transferability of Markov hazard models across regions through direct model transfer and Bayesian updating. However, these studies do not address how management areas themselves should be designed across existing jurisdictional boundaries to facilitate contract bundling of stochastically arising future repair demands.
+
+%また，本研究では，将来の補修需要を確率的に扱う必要がある．確率的な劣化・故障過程をインフラ維持管理上の意思決定に組み込む研究として，Nakazato et al.\cite{nakazato2023}は，ライフサイクルコストと年度間費用の変動を考慮した補修方針の最適化を扱っている．Mizutani et al.\cite{mizutani2025}は，道路施設の故障過程を考慮した補給部品配置を，連続近似を用いて最適化している．これらの研究は，不確実な劣化・故障過程を意思決定モデルに組み込んでいるが，補修需要の契約集約効果や管理エリアの設計は対象としていない．
+
+Taken together, previous studies have advanced the formation of contract bundles, the spatial design of management areas, and infrastructure management under stochastic deterioration. However, to the best of our knowledge, no framework has converted stochastically arising future bridge repair demands into the expected number of contracts according to contract-bundling rules and used this measure to design the management areas themselves. This study addresses this gap by optimizing the spatial configuration of management areas under geographical constraints using the expected number of contracts as the evaluation criterion. In addition, using actual inspection data, we demonstrate that substantial contract-bundling effects can emerge at practically attainable management scales of several hundred bridges under the estimated repair-demand probability and quantitatively evaluate the additional effects obtained by reconfiguring management areas across existing administrative boundaries.
+
+%以上の研究群は，それぞれ契約ロットの構成，管理エリアの空間設計，補修需要の不確実性を扱ってきた．しかし，これらを結び付け，確率的に発生する橋梁補修需要と契約バンドリングルールから期待契約件数を導出し，管理エリアの設計問題に組み込む枠組みは，確認した範囲では示されていない．本研究は，確率的な補修需要を契約集約効果の評価指標へ変換し，地理的制約の下で期待契約件数を最小化する管理エリアの空間構成を求める点に新規性がある．
+%水谷コメント：さらに，現実で起こり得る橋梁数で規模の経済性が発揮されることを確認することにも意味がある（例えば，日本の全ての橋梁数を超えた範囲で規模の経済性が生じ始めるのではなく，数百という数で生じることを実点検データから明らかにしたことに意義がある）．
+
+
+
+
+
+\section{Methodology}
+
+\subsection{Problem Setting and Modeling Framework}
+
+% 本研究では，複数自治体が管理する橋梁を行政界にかかわらず複数の管理エリアへ割り当て，各エリアで発生する橋梁補修需要を契約バンドリングによって集約する状況を考える．本研究の目的は，確率的に発生する補修需要について，管理エリアの空間構成が契約バンドリングの機会と年間期待契約件数に与える影響を評価することである．また，過度な広域化を避けるため，同一エリアに含まれる橋梁間の最大距離に上限を設ける．
+
+% 提案方法論は，実データと確率過程による補修需要推定，契約バンドリングルールおよび地域分割最適化の次の三つの要素から構成される：
+% \begin{itemize}
+% \item はじめに，点検データから推定したマルコフ推移確率行列を用いて，単一橋梁の年間補修需要発生確率を算定する．
+% \item 次に，エリア内で補修対象となる橋梁数の確率分布と，一契約に含められる橋梁数の上限から，エリア内橋梁数に応じた年間期待契約件数を求める．
+% \item 最後に，その期待値を目的関数として，距離制約の下で橋梁の地域割当を最適化する．
+% \end{itemize}
+
+
+We consider a setting in which bridges managed by multiple municipalities are assigned to multiple management areas without being constrained by existing administrative boundaries, and repair demands arising within each area are consolidated through contract bundling. The objective of this study is to evaluate how the spatial configuration of management areas affects opportunities for contract bundling and the expected annual number of contracts under stochastically arising repair demands. To avoid excessive geographical expansion of management areas, an upper bound is imposed on the maximum distance between any pair of bridges within the same area.
+
+The proposed methodology consists of the following three steps:
+\begin{itemize}
+\item First, the annual repair-demand occurrence probability for an individual bridge is derived using a Markov transition probability matrix estimated from actual inspection data.
+\item Second, the expected annual number of contracts is derived as a function of the number of bridges in a management area, based on the probability distribution of the number of bridges requiring repair and the maximum number of bridges that can be included in a single contract.
+\item Finally, bridge assignments to management areas are optimized under a distance constraint using the expected annual number of contracts as the objective function.
+\end{itemize}
+
+
+
+\subsection{Stochastic Repair Demand and Contract Bundling}
+
+\subsubsection{Deterioration Model Estimation}
+
+Bridge condition is represented by a discrete state
+\(s\in\mathcal{S}=\{1,\ldots,m\}\), where \(m\geq 2\), state 1 denotes the best condition and
+larger state numbers indicate more advanced deterioration. The deterioration
+process is modeled as a time-homogeneous CTMC. Assuming that
+deterioration occurs sequentially between adjacent states, its infinitesimal
+generator \(\bm{Q}(\bm{\lambda})\in \mathbb{R}^{m\times m}\) is defined as
+\begin{linenomath}
+\begin{equation}
+\bm{Q}(\bm{\lambda})
+=
+\left(
+\begin{array}{ccccc}
+-\lambda_1 & \lambda_1 & 0 & \cdots & 0 \\
+0 & -\lambda_2 & \lambda_2 & \cdots & 0 \\
+\vdots & \ddots & \ddots & \ddots & \vdots \\
+0 & \cdots & 0 & -\lambda_{m-1} & \lambda_{m-1} \\
+0 & \cdots & 0 & 0 & 0
+\end{array}
+\right)
+\label{eq:Q}
+\end{equation}
+\end{linenomath}
+where \(\lambda_s>0\) is the transition rate from state \(s\) to state
+\(s+1\), for \(s=1,\ldots ,m-1\), measured in year\({}^{-1}\), and \(\bm{\lambda}=(\lambda_1,\ldots,\lambda_{m-1})\in (0,\infty)^{1\times (m-1)}\). All elapsed times are measured in years. Condition-state recovery and instantaneous transitions over two or
+more condition states are not allowed in the deterioration process, although
+multiple sequential deterioration transitions can occur over a finite time
+interval.
+The transition probability matrix over an arbitrary elapsed time \(t>0\) is
+given by
+\begin{linenomath}
+\begin{equation}
+\bm{P}(t;\bm{\lambda})
+=
+\left(
+\begin{array}{ccccc}
+p_{1,1}(t;\bm{\lambda}) & p_{1,2}(t;\bm{\lambda}) & \cdots & p_{1,m-1}(t;\bm{\lambda}) & p_{1,m}(t;\bm{\lambda}) \\
+0 & p_{2,2}(t;\bm{\lambda}) & \cdots & p_{2,m-1}(t;\bm{\lambda}) & p_{2,m}(t;\bm{\lambda}) \\
+\vdots & \vdots & \ddots & \vdots & \vdots \\
+0 & 0 & \cdots & p_{m-1,m-1}(t;\bm{\lambda}) & p_{m-1,m}(t;\bm{\lambda}) \\
+0 & 0 & \cdots & 0 & p_{m,m}(t;\bm{\lambda})
+\end{array}
+\right)
+=
+\exp(\bm{Q}(\bm{\lambda})t)
+\label{eq:Pt}
+\end{equation}
+\end{linenomath}
+Here, \(\bm{P}(t;\bm{\lambda})\in [0,1]^{m\times m}\) has origin states as rows and destination states as columns, and \(\exp(\cdot)\) denotes the matrix exponential. For \(a,b\in \mathcal{S}\), \(p_{a,b}(t;\bm{\lambda})=[\exp(\bm{Q}(\bm{\lambda})t)]_{a,b}\) is the probability of a transition from state $a$ to state $b$ over $t$ years in the absence of repair. %The parameter argument is suppressed when unambiguous.
+
+Let the inspection data be represented by \(n_{\mathrm{obs}}\) transition
+observations. For observation \(\ell=1,\cdots,n_{\mathrm{obs}}\), let \(a_\ell,b_\ell\in\mathcal{S}\)
+denote the condition states at the beginning and end of the observation
+interval, respectively, and let \(\tau_\ell>0\) denote the corresponding
+elapsed time in years. The transition rates are estimated by maximum likelihood as
+\begin{linenomath}
+\begin{equation}
+\hat{\bm{\lambda}}
+=
+\argmax_{\bm{\lambda}\in (0,\infty)^{1\times (m-1)}}
+\sum_{\ell=1}^{n_{\mathrm{obs}}}
+\ln p_{a_\ell,b_\ell}(\tau_\ell;\bm{\lambda})
+\label{eq:mle_lambda}
+\end{equation}
+\end{linenomath}
+Substituting the estimated transition rate vector
+\(\hat{\bm{\lambda}}
+=(\hat{\lambda}_1,\ldots,\hat{\lambda}_{m-1})\)
+into \(\bm{Q}(\bm{\lambda})\) yields the estimated infinitesimal generator
+\(\bm{Q}(\hat{\bm{\lambda}})\in\mathbb{R}^{m\times m}\).
+The one-year Markov transition probability matrix $\bm{P}\in[0,1]^{m\times m}$ used in the subsequent analysis is then given by
+\begin{linenomath}
+\begin{equation}
+\bm{P}\equiv\bm{P}(\Delta;\hat{\bm{\lambda}})
+=
+\exp\left(\bm{Q}(\hat{\bm{\lambda}})\Delta\right),\qquad\Delta=1~[\mathrm{year}]
+\label{eq:Pannual}
+\end{equation}
+\end{linenomath}
+
+%橋梁の健全度は，離散的な状態間を時間とともに推移する確率過程として表す．健全度の状態空間を \(\{1,\ldots,m\}\) とし，状態番号が大きいほど劣化が進行しているものとする．点検前後の健全度と点検間隔から，津田ら\cite{tsuda2005}のマルコフ劣化ハザードモデルを用いて1年間の推移確率行列 \(P\) を推定する．
+
+
+\subsubsection{Annual Repair-Demand Probability}
+
+The most deteriorated state \(m\) is defined as the repair-demand state.
+Rather than optimizing an intervention policy, this study exogenously assumes
+a corrective maintenance policy under which a bridge reaching state \(m\) is
+repaired and restored to state 1. 
+Management is evaluated at annual epochs separated by $\Delta=1$ [year]. If a bridge reaches state $m$ during an annual period, one repair demand is recorded, and repair is represented by a reset to state 1 at the end of that period, immediately before the next management epoch. Post-repair deterioration within the same period is not represented; thus, at most one repair demand per bridge is recorded within each annual period. 
+The one-year transition probability matrix \(\bm{P}\) obtained in the
+previous subsection can be partitioned into the substochastic transition probability matrix
+\(\bm{T}\in[0,1]^{(m-1)\times (m-1)}\) among the non-repair states and the transition probability row vector
+\(\bm{r}\in [0,1]^{1\times (m-1)}\) from the non-repair states to the repair-demand state as
+\begin{linenomath}
+\begin{equation}
+\bm{P}
+=
+\left(
+\begin{array}{cc}
+\bm{T} & \bm{r}^{\mathsf T} \\
+\bm{0} & 1
+\end{array}
+\right)
+\label{eq:P_partition}
+\end{equation}
+\end{linenomath}
+where \(\bm{r}=(r_1,\ldots,r_{m-1})\) and $r_s=P_{s,m}$ for $s=1,\ldots,m-1$, with $P_{a,b}$ denoting the $(a,b)$ entry of $\bm{P}$.
+The zero block in Eq. (\ref{eq:P_partition}) is a $1\times (m-1)$ zero row vector. Superscript $\mathsf{T}$ denotes transposition, and vectors are treated as row vectors unless explicitly stated otherwise.
+By incorporating the restoration to state 1 at the end of each annual period, the transition
+probability matrix $\tilde{\bm{P}}\in [0,1]^{(m-1)\times (m-1)}$ of the resulting renewal process, observed at annual management epochs over the non-repair states,
+is given by
+\begin{linenomath}
+\begin{equation}
+\tilde{\bm{P}}
+=
+\bm{T}
++
+\bm{r}^{\mathsf T}\bm{e}_1
+\label{eq:P_renewal}
+\end{equation}
+\end{linenomath}
+where \(\bm{e}_1=(1,0,\ldots,0)\in\mathbb{R}^{1\times (m-1)}\) is the unit row vector corresponding to state 1.
+Thus, $\bm{r}^{\mathsf T}\bm{e}_1$ is an $(m-1)\times (m-1)$ outer product that reallocates the repair-demand probability to state 1.
+
+Because the districting scheme is assumed to remain unchanged over a long
+management period, the stationary regime is expected to dominate the
+long-term behavior of bridge conditions. We therefore consider the stationary
+distribution of \(\tilde{\bm{P}}\). Let
+\(\bm{\pi}=(\pi_1,\ldots,\pi_{m-1})\in [0,1]^{1\times (m-1)}\) denote the stationary probability row vector,
+satisfying
+\(\bm{\pi}\tilde{\bm{P}}=\bm{\pi}\) and
+\(\bm{\pi}\bm{1}^{\mathsf T}=1\),
+where \(\bm{1}=(1,\ldots,1)\in\mathbb{R}^{1\times (m-1)}\) is the all-ones row vector. Substituting Eq.~(\ref{eq:P_renewal}) into the
+stationary condition yields
+\begin{linenomath}
+\begin{equation}
+\bm{\pi}(\bm{I}_{m-1}-\bm{T})
+=
+(\bm{\pi}\bm{r}^{\mathsf T})\bm{e}_1
+\label{eq:stationary_relation}
+\end{equation}
+\end{linenomath}
+where \(\bm{I}_{m-1}\) denotes the \((m-1)\times(m-1)\) identity matrix.
+Because \(\lambda_s>0\) for all \(s=1,\ldots,m-1\), every non-repair state is transient under deterioration without repair, and $\bm{I}_{m-1}-\bm{T}$ is invertible. The annual reset process has a unique stationary distribution. 
+Applying the normalization condition
+\(\bm{\pi}\bm{1}^{\mathsf T}=1\), the stationary distribution is obtained as
+\begin{linenomath}
+\begin{equation}
+\bm{\pi}
+=
+\frac{
+\bm{e}_1(\bm{I}_{m-1}-\bm{T})^{-1}
+}{
+\bm{e}_1(\bm{I}_{m-1}-\bm{T})^{-1}\bm{1}^{\mathsf T}
+}
+\label{eq:stationary_distribution}
+\end{equation}
+\end{linenomath}
+
+This stationary distribution represents the long-run proportion of annual management epochs at which
+a bridge is in each non-repair state under the renewal process in which
+the bridge is restored to state 1 at the end of a period in which it reaches the repair-demand state.
+Accordingly, the scalar annual probability \(q\in [0,1]\) that one repair demand is recorded for an
+individual bridge in the stationary regime is given by
+\begin{linenomath}
+\begin{equation}
+q
+=
+\bm{\pi}\bm{r}^{\mathsf T}
+\label{eq:q}
+\end{equation}
+\end{linenomath}
+
+% \subsubsection{Annual Repair Demand Probability}
+
+
+% 最大劣化状態 \(m\) を補修対象状態とし，状態 \(m\) に到達した橋梁は補修後に状態1へ回復すると仮定する．補修前の劣化過程を表す推移確率行列 \(P\) を，非補修状態間の推移行列 \(T\) と，非補修状態から補修状態への推移確率ベクトル \(r\) を用いて，
+% \begin{linenomath} \begin{equation}
+% P=
+% \left(
+% \begin{array}{cc}
+% T & r\\
+% 0 & 1
+% \end{array}
+% \right)
+% \end{equation}\end{linenomath}
+% と表す．補修による状態1への回復を組み込むと，補修状態を除いた更新過程の推移確率行列は，
+% \begin{linenomath} \begin{equation}
+% \tilde{P}=T+re_1^{\mathsf T}
+% \end{equation}\end{linenomath}
+% となる．ここで，\(e_1=[1,0,\ldots,0]^{\mathsf T}\) は状態1を表す単位ベクトルである．
+% 現実世界で橋梁の劣化状況等に応じてdistrictingを動的に変更することはまだ難しいと予想されるため，本研究でのdistrictingは時不変の静的なものであることを想定し，劣化状態の定常分布を考える．
+% \(\tilde{P}\) の定常分布 \(\pi\) は，\(\pi\tilde{P}=\pi\) および \(\pi\mathbf{1}=1\) を満たし，
+% \begin{linenomath} \begin{equation}
+% \pi=
+% \frac{e_1^{\mathsf T}(I-T)^{-1}}
+% {e_1^{\mathsf T}(I-T)^{-1}\mathbf{1}}
+% \end{equation}\end{linenomath}
+% と表される．この定常分布は，補修状態への到達後に状態1へ回復する更新過程において，橋梁が各非補修状態に存在する長期的な割合を表す．したがって，定常状態において単一橋梁に補修需要が発生する年間確率 \(q\) は，
+% \begin{linenomath} \begin{equation}
+% q=\pi r
+% \end{equation}\end{linenomath}
+% によって与えられる．
+
+% \subsubsection{Contract Bundling Rule}
+
+% 地域 \(k\) に含まれる橋梁数を \(N_k\) とする．各橋梁が同一の年間補修需要発生確率 \(q\) を持ち，互いに独立に補修対象になると仮定すると，地域 \(k\) において1年間に補修対象となる橋梁数 \(X_k\) は，
+% \begin{linenomath} \begin{equation}
+% X_k\sim\mathrm{Binomial}(N_k,q)
+% \end{equation}\end{linenomath}
+% に従う．したがって，補修対象橋梁数が \(n\) 本となる確率は，
+% \begin{linenomath} \begin{equation}
+% \Pr(X_k=n)
+% =
+% {N_k\choose n}q^n(1-q)^{N_k-n}
+% \end{equation}\end{linenomath}
+% である．また，地域 \(k\) における年間補修需要橋梁数の期待値は，
+% \begin{linenomath} \begin{equation}
+% \E[X_k]=N_kq
+% \end{equation}\end{linenomath}
+% である．すなわち，\(N_kq\) は地域 \(k\) で1年間に補修対象となる橋梁数の期待値を表す．
+
+% 一契約に含められる橋梁数の上限を \(L\) とする．同一年度かつ同一地域内で発生した補修需要を，上限 \(L\) まで同一契約に含められると仮定すると，補修対象橋梁が \(n\) 本の場合に必要となる契約件数 \(C(n;L)\) は，
+% \begin{linenomath} \begin{equation}
+% C(n;L)=
+% \left\{
+% \begin{array}{ll}
+% 0, & n=0,\\
+% \left\lceil n/L\right\rceil, & n\geq 1
+% \end{array}
+% \right.
+% \end{equation}\end{linenomath}
+% となる．ここで，\(\lceil n/L\rceil\) は \(n/L\) 以上の最小の整数を表す天井関数である．\(L=1\) は各橋梁を個別に発注する場合を表し，\(L>1\) は最大 \(L\) 橋まで同一契約に含められる場合を表す．\(L\) は実際の契約規模を一意に定める値ではなく，契約バンドリングの許容範囲を表すシナリオパラメータである．
+
+% \subsubsection{Expected Number of Contracts}
+
+% 以上より，橋梁数 \(N_k\) の地域における年間期待契約件数は，
+% \begin{linenomath} \begin{equation}
+% f(N_k,L)
+% =
+% \E[C(X_k;L)]
+% =
+% \sum_{n=0}^{N_k}
+% {N_k\choose n}q^n(1-q)^{N_k-n}
+% \left\lceil\frac{n}{L}\right\rceil
+% \end{equation}\end{linenomath}
+% で与えられる．ただし，\(n=0\) の項は0とする．
+
+% 期待契約件数は，管理エリアの変更によって補修需要をどの程度少ない契約単位へ集約できるかを表す．したがって，その減少は契約集約機会の増加を意味するが，施工費の削減や規模の経済による単価低下を直接表すものではない．本モデルは個別契約を予測するものではなく，管理エリアの空間構成が契約集約の機会に与える影響を比較するためのモデルである．
+\subsubsection{Contract Bundling and Expected Number of Contracts}
+
+Let \(N_k\in\mathbb{Z}_{\geq 1}\) denote the number of bridges in management area \(k\). The
+deterioration and repair process is assumed to be homogeneous across bridges,
+so that all bridges share the same annual repair-demand probability \(q\) in the stationary regime.
+This assumption concerns the underlying stochastic process, while the realized
+condition states and repair-demand occurrences can differ across bridges.
+Assuming further that repair demands occur independently across bridges, the
+number of bridges requiring repair within one year in management area \(k\),
+denoted by the integer-valued random variable \(X_k\in\{0,\ldots,N_k\}\), follows
+\begin{linenomath}
+\begin{equation}
+X_k
+\sim
+\mathrm{Binomial}(N_k,q)
+\label{eq:binomial}
+\end{equation}
+\end{linenomath}
+Accordingly, the probability that \(n\) bridges require repair is
+\begin{linenomath}
+\begin{equation}
+\Pr(X_k=n)
+=
+{N_k\choose n}
+q^n(1-q)^{N_k-n}
+\qquad
+(n=0,\ldots,N_k)
+\label{eq:binomial_probability}
+\end{equation}
+\end{linenomath}
+The expected annual number of bridges requiring repair in management area
+\(k\) is therefore
+\begin{linenomath}
+\begin{equation}
+\E[X_k]
+=
+N_kq
+\label{eq:expected_repairs}
+\end{equation}
+\end{linenomath}
+
+Let \(L\in\mathbb{Z}_{\geq 1}\) denote the maximum number of bridges that can be included in a
+single repair contract. Assuming that repair demands arising within the same year
+and the same management area can be bundled into a single contract up to this
+limit, the number of contracts required when \(n\) bridges require repair,
+denoted by \(C(n,L)\), is given by
+\begin{linenomath}
+\begin{equation}
+C(n,L)
+=
+\left\lceil \frac{n}{L}\right\rceil
+\label{eq:contract_rule}
+\end{equation}
+\end{linenomath}
+where \(\lceil n/L\rceil\) denotes the smallest integer greater than or equal
+to \(n/L\). The case \(L=1\) represents individual procurement for each
+bridge, whereas \(L>1\) allows up to \(L\) bridges to be included in a single
+contract. The parameter \(L\) does not prescribe an actual contract size but
+serves as a scenario parameter representing the allowable extent of contract
+bundling.
+
+The scalar expected annual number of contracts in a management area containing
+\(N_k\) bridges is then given by
+\begin{linenomath}
+\begin{equation}
+f(N_k,L)
+=
+\E[C(X_k,L)]
+=
+\sum_{n=0}^{N_k}
+{N_k\choose n}
+q^n(1-q)^{N_k-n}
+\left\lceil\frac{n}{L}\right\rceil
+\label{eq:expected_contracts}
+\end{equation}
+\end{linenomath}
+The expected number of contracts measures the extent to which repair demands
+can be consolidated into fewer contracts by changing the configuration of
+management areas. A reduction in this measure therefore indicates increased
+opportunities for contract consolidation, but does not directly represent
+reductions in construction costs or unit costs resulting from economies of
+scale. The model is not intended to predict individual contracts, but rather
+to compare how different spatial configurations of management areas affect
+opportunities for contract bundling.
+
+
+\subsection{Districting Optimization Model}
+
+% \subsubsection{Notation}
+
+% 橋梁の集合を \(\mathcal{I}\)，\(M\) 個の管理エリアの集合を \(\mathcal{K}=\{1,\ldots,M\}\) とし，橋梁を \(i,j\in\mathcal{I}\)，管理エリアを \(k\in\mathcal{K}\) で表す．橋梁 \(i\) と \(j\) の地理的距離を \(d_{i,j}\) とする．橋梁 \(i\) を管理エリア \(k\) に割り当てるとき1となる二値変数を \(x_{i,k}\) とする．
+
+% \subsubsection{Objective Function and Distance Constraint}
+
+% 本研究の地域分割では，年間期待契約件数と管理エリア内の地理的な広がりの両方を考慮する必要がある．地域分割 \(x\) の下での年間期待契約件数を
+% \begin{linenomath} \begin{equation}
+% Z(x)=\sum_{k\in\mathcal{K}}f(N_k,L)
+% \end{equation}\end{linenomath}
+% とし，同一管理エリアに含まれる橋梁間距離の最大値を
+% \begin{linenomath} \begin{equation}
+% R(x)
+% =
+% \max\left\{d_{i,j}\mid i,j\in\mathcal{I},\ i<j,\ x_{i,k}=x_{j,k}=1,\ k\in\mathcal{K}\right\}
+% \end{equation}\end{linenomath}
+% とする．ただし，橋梁を1橋のみ含む管理エリアではエリア内最大距離を0とする．
+
+% 両者を同時に考慮する方法として，まず，次の重み付き和による定式化が考えられる．
+% \begin{linenomath} \begin{equation}
+% \min_x\quad Z(x)+\alpha R(x)
+% \end{equation}\end{linenomath}
+% ここで，\(\alpha\) は期待契約件数と距離との相対的な重要度を表す重みである．しかし，\(Z(x)\) の単位は契約件数，\(R(x)\) の単位は距離であるため，\(\alpha\) には両者を換算する役割が必要となり，その値を実務的に解釈して設定することは容易ではない．
+
+% そこで本研究では，距離を目的関数に含めず，許容可能なエリア内最大距離 \(D\) を上限として与える制約型の定式化を採用する．すなわち，
+% \begin{linenomath} \begin{equation}
+% \begin{array}{ll}
+% \displaystyle \min_x & Z(x),\\
+% \mathrm{s.t.} & R(x)\leq D
+% \end{array}
+% \end{equation}\end{linenomath}
+% とする．\(D\) を複数の値に変化させることで，地理的な広がりの許容範囲と期待契約件数との関係を，単位の異なる指標間の換算を置かずに評価する．
+\subsubsection{Notation and Optimization Framework}
+
+Let \(\mathcal{I}\) denote the finite set of bridges, indexed by distinct integers, and let
+\(\mathcal{K}=\{1,\ldots,M\}\) denote the set of \(M\) management areas.
+The integer $M$ is specified exogenously with $1\leq M\leq |\mathcal{I}|$, so $K$ is fixed in each optimization scenario.
+Bridges are indexed by \(i,j\in\mathcal{I}\), and management areas are indexed
+by \(k\in\mathcal{K}\). Let \(d_{i,j}\geq 0\) denote the geographical distance in kilometers between
+bridges \(i\) and \(j\), with $d_{i,j}=d_{j,i}$ and $d_{i,i}=0$.
+The matrix $[d_{i,j}]_{i,j\in\mathcal{I}}$ is a fixed $|\mathcal{I}|\times|\mathcal{I}|$ distance matrix. 
+The binary decision variable \(x_{i,k}\) takes the
+value 1 if bridge \(i\) is assigned to management area \(k\), and 0 otherwise.
+Let \(\bm{x}=(x_{i,k})\in\{0,1\}^{|\mathcal{I}|\times M}\) denote the complete bridge-assignment matrix.
+
+The districting problem considered in this study needs to account for both
+the expected annual number of contracts and the geographical extent of the
+management areas. For a given districting scheme \(\bm{x}\), let
+\(N_k=\sum_{i\in\mathcal I}x_{i,k}\) denote the number of bridges assigned
+to management area \(k\). The scalar expected annual number of contracts $Z(\bm{x})\in\mathbb{R}_{\geq 0}$ is then
+defined as
+\begin{linenomath}
+\begin{equation}
+Z(\bm{x})
+=
+\sum_{k\in\mathcal{K}} f(N_k,L)
+\label{eq:Z}
+\end{equation}
+\end{linenomath}
+The objective \(Z(\bm{x})\) also admits a simple economic interpretation. If each contract entails a common fixed procurement or administrative cost \(F>0\), and each repaired bridge entails an additive cost \(c\geq0\) that is independent of the districting configuration, the expected annual cost under this simplified cost structure is \(FZ(\bm{x})+cq|\mathcal{I}|\). Because \(q|\mathcal{I}|\) is independent of \(\bm{x}\), minimizing this expected cost is equivalent to minimizing \(Z(\bm{x})\). This equivalence arises from the fixed per-contract cost and does not imply construction-cost economies of scale.
+
+For each management area $k$, define its maximum within-area bridge distance (diameter) as
+\begin{linenomath}
+\begin{equation}
+R_k(\bm{x})
+=
+\max\left(
+\left\{
+d_{i,j}
+\mid
+i,j\in\mathcal{I}, i<j,  x_{i,k}=x_{j,k}=1
+\right\}
+\cup\{0\}
+\right),\qquad k\in \mathcal{K}
+\label{eq:RR}
+\end{equation}
+\end{linenomath}
+Each $R_k(\bm{x})\in\mathbb{R}_{\geq 0}$ is a scalar distance in kilometers; the inclusion of $0$ makes the diameter of a single-bridge area equal to $0$. Collect these diameters in the column vector $\bm{R}(\bm{x})=(R_1(\bm{x}),\ldots,R_M(\bm{x}))^{\mathsf{T}}\in\mathbb{R}_{\geq 0}^{M\times 1}$. 
+The maximum distance between any pair of bridges assigned to the same
+management area, taken over all management areas, is the scalar
+\begin{linenomath}
+\begin{equation}
+R(\bm{x})
+=
+\max_{k\in\mathcal{K}} R_k(\bm{x})=\left\| R(\bm{x}) \right\|_{\infty}\in\mathbb{R}_{\geq 0}
+\label{eq:R}
+\end{equation}
+\end{linenomath}
+
+In this study, minimization is performed over binary assignments that allocate every bridge to exactly one management area and at least one bridge to each area.
+With this feasible set, one possible approach to consider \(Z(\bm{x})\) and \(R(\bm{x})\) simultaneously is a weighted-sum formulation:
+\begin{linenomath}
+\begin{equation}
+\min_{\bm{x}}
+\quad
+Z(\bm{x})+\alpha R(\bm{x})
+\label{eq:weighted_sum}
+\end{equation}
+\end{linenomath}
+where \(\alpha>0\) is a scalar weight representing the relative importance assigned to the expected
+number of contracts and geographical distance. However, \(Z(\bm{x})\) is
+measured as expected contracts per annual period (reported as contracts/year), whereas \(R(\bm{x})\) is a scalar distance measured in kilometers. The parameter \(\alpha\) must therefore have units of contracts/(year·km) and must provide a conversion between quantities with different units, making it difficult to specify and interpret in practice.
+
+Accordingly, this study adopts a constraint-based formulation in which
+geographical distance is not included in the objective function. Instead, an
+allowable maximum within-area distance \(D\geq 0\), a scalar scenario parameter measured in kilometers, is imposed as an upper bound:
+\begin{linenomath}
+\begin{equation}
+\begin{array}{ll}
+\displaystyle \min_{\bm{x}} & Z(\bm{x}) \\
+\mathrm{s.t.} & R(\bm{x})\leq D
+\end{array}
+\label{eq:constrained_form}
+\end{equation}
+\end{linenomath}
+By varying \(D\), the relationship between the allowable geographical extent
+of management areas and the expected annual number of contracts can be
+evaluated without introducing a conversion between measures with different
+units.
+Here, $D$ is the imposed limit, whereas $R(\bm{x})$ is the realized maximum within-area distance; feasibility requires $R(\bm{x})\leq D$.
+
+\subsubsection{Optimization Model Formulation, Scenario Parameters, and Scope}
+
+The constraint $R(\bm{x})\leq D$ can be implemented exactly by prohibiting any bridge pair whose distance exceeds $D$ from being assigned to the same management area. Define $\mathcal{E}_D=\{(i,j)\in\mathcal{I}\times\mathcal{I}
+\mid i<j, 
+d_{i,j}>D\}$. The restriction $i<j$ avoids duplicate constraints for symmetric distances. 
+The districting optimization problem is
+formulated as
+\begin{linenomath}
+\begin{equation}
+\begin{array}{lll}
+\displaystyle \min_{\bm{x},\bm{N}}\quad
+& \displaystyle Z=\sum_{k\in\mathcal{K}}f(N_k,L) & \\[2mm]
+\mathrm{s.t.}\quad
+& \displaystyle N_k=\sum_{i\in\mathcal{I}}x_{i,k}
+& \forall k\in\mathcal{K} \\[2mm]
+& \displaystyle \sum_{k\in\mathcal{K}}x_{i,k}=1
+& \forall i\in\mathcal{I} \\[2mm]
+& N_k\geq 1
+& \forall k\in\mathcal{K} \\[2mm]
+& x_{i,k}+x_{j,k}\leq 1
+& \forall (i,j)\in\mathcal{E}_D,\ \forall k\in\mathcal{K} \\[2mm]
+& x_{i,k}\in\{0,1\}
+& \forall i\in\mathcal{I},\ \forall k\in\mathcal{K}
+\end{array}
+\label{eq:districting_model}
+\end{equation}
+\end{linenomath}
+where \(\bm{N}=(N_1,\ldots,N_M)\in\mathbb{Z}_{\geq 1}^{1\times M}\) is an auxiliary row vector determined by $x$, rather than an independent choice of the number of management areas.
+The objective function minimizes the total expected annual number of contracts
+across all management areas. The roles of the constraints are as follows:
+\begin{itemize}
+\item The first constraint defines the number of bridges \(N_k\) assigned to
+management area \(k\).
+\item The second constraint assigns each bridge to exactly one management area.
+\item The third constraint requires at least one bridge to be assigned to each
+management area.
+\item For the fourth constraint, $\mathcal{E}_D$ is the set of bridge pairs defined above. The fourth constraint prevents any bridge pair in \(\mathcal{E}_D\) from being
+assigned to the same management area, thereby limiting the maximum within-area
+bridge distance to \(D\). It is therefore an exact reformulation of $R(\bm{x})\leq D$, and no separate decision variable for $R(\bm{x})$ is required.
+\end{itemize}
+The management-area indices are interchangeable labels: assignments that differ only by a permutation of these labels represent the same partition and have identical objective values and feasibility. For computational purposes, this symmetry may be reduced by the optional ordering $N_1\geq N_2\geq\cdots\geq N_M$, without excluding any physical partition. This is a labeling convention, not a balance requirement, and permutations among equal-sized areas can still remain. The ordering is not required by Eq. (\ref{eq:districting_model}).
+
+The distance limit \(D\) is specified as a scenario parameter representing the
+allowable geographical extent of a management area. The distance \(d_{i,j}\)
+between bridges \(i\) and \(j\) is calculated as the great-circle distance
+between their geographical coordinates.
+The number of management areas \(M\) is
+related to practical management structures, contracting entities, and
+decision-making units and therefore cannot be determined solely from the
+expected number of contracts. Accordingly, \(M\) is specified exogenously as
+a scenario parameter, and multiple values of \(M\) are compared. Multiple
+values of the contract-bundling limit \(L\) are also examined to evaluate how
+the allowable number of bridges included in a single contract affects the
+results.
+
+The scope of the model is to evaluate how the spatial configuration of management areas affects the potential to consolidate stochastically arising bridge repair demands into fewer contracts. For clarity, the assumptions
+underlying the model are summarized as follows:
+\begin{enumerate}
+\item A corrective maintenance policy is assumed under which a bridge reaching the repair-demand state during an annual period is repaired and represented as restored to state 1 at the end of that period, with subsequent deterioration beginning in the next period. The districting
+scheme is assumed to remain unchanged over a long management period, and the
+annual repair-demand probability \(q\) is evaluated under the stationary
+regime of the resulting deterioration and repair process.
+\item All bridges share the same annual repair-demand probability \(q\), and
+repair demands occur independently across bridges.
+\item Each repair demand is assumed to be addressed by repair within the same
+year in which it arises. At most one repair demand is recorded per bridge and annual period. Repair demands arising within the same year and the
+same management area can be bundled into a single contract up to the limit
+\(L\), irrespective of work type or construction conditions.
+\item The geographical extent of management area $k$ is represented by its diameter $R_k(\bm{x})$. The largest of these diameters, $R(\bm{x})=\max_{k\in\mathcal{K}}R_k(\bm{x})$, is constrained not to exceed $D$.
+\item The number of management areas \(M\) is specified exogenously. Bridges
+are treated as point locations, and neither balance in the number of bridges
+among management areas nor spatial contiguity of areal boundaries is imposed.
+\end{enumerate}
+Accordingly, the districting solutions obtained from the model represent
+candidate management-area configurations from the perspective of contract
+consolidation of repair demands, rather than directly determining actual joint
+procurement areas.
+
+% \subsubsection{Optimization Model Formulation, Scenario Parameters, and Scope}
+
+
+% 地域分割最適化問題を次のように定式化する．
+% \begin{linenomath} \begin{equation}
+% \begin{array}{lll}
+% \min_{x,N}\quad
+% & Z=\displaystyle\sum_{k\in\mathcal{K}}f(N_k,L), & \\
+% \mathrm{s.t.}\quad
+% & N_k=\sum_{i\in\mathcal{I}}x_{i,k}
+% & \forall k\in\mathcal{K}, \\
+% & \sum_{k\in\mathcal{K}}x_{i,k}=1
+% & \forall i\in\mathcal{I}, \\
+% & N_k\geq 1
+% & \forall k\in\mathcal{K}, \\
+% & x_{i,k}+x_{j,k}\leq 1
+% & \forall (i,j)\in\mathcal{E}_D,\ \forall k\in\mathcal{K}, \\
+% & x_{i,k}\in\{0,1\}
+% & \forall i\in\mathcal{I},\ \forall k\in\mathcal{K}, \\
+% & N_k\in\{1,\ldots,|\mathcal{I}|\}
+% & \forall k\in\mathcal{K}.
+% \end{array}
+% \end{equation}\end{linenomath}
+
+% 目的関数は，管理エリアごとの年間期待契約件数の総和を最小化する．各制約の役割は次のとおりである．
+% \begin{itemize}
+% \item 第1制約は，管理エリア \(k\) に含まれる橋梁数 \(N_k\) を定義する．
+% \item 第2制約は，各橋梁をいずれか一つの管理エリアに割り当てる．
+% \item 第3制約は，各管理エリアに少なくとも1橋を割り当てる．
+% \item 第4制約は，\(\mathcal{E}_D\) に含まれる橋梁ペアを同一の管理エリアに割り当てず，各エリア内の最大橋梁間距離を \(D\) 以下に制限する．なお，距離制約を簡潔に記述するため，距離が \(D\) を超える橋梁ペアの集合を
+% \begin{linenomath} \begin{equation}
+% \mathcal{E}_D
+% =
+% \{(i,j)\in\mathcal{I}\times\mathcal{I}\mid i<j,\ d_{i,j}>D\}
+% \end{equation}\end{linenomath}
+% と定義している．
+% \end{itemize}
+
+% \subsubsection{Scenario Parameters}
+
+% 距離上限 \(D\) は，管理エリアの地理的な広がりの許容範囲を表すシナリオパラメータとして与える．橋梁間距離 \(d_{i,j}\) には，橋梁の位置座標に基づく2地点間の大円距離を用いる．
+
+% 期待契約件数のみを目的とする場合，数理的には地域数をできるだけ少なくする解が選ばれる．しかし，地域数 \(M\) は実務上の管理体制，契約主体および意思決定の単位等に関係し，期待契約件数のみから定めることはできない．そこで本研究では，\(M\) を外生的なシナリオパラメータとして与え，複数の \(M\) を比較する．同時発注上限 \(L\) についても複数の値を設定し，バンドリング可能な契約規模が結果に与える影響を確認する．
+
+% \subsection{Assumptions and Scope}
+
+% 本モデルの評価範囲は，管理エリアの空間構成が，確率的に発生する橋梁補修需要を少ない契約単位へ集約できる可能性に及ぼす影響までとする．この関係を明確にするため，以下を仮定する．
+% \begin{enumerate}
+% \item 【コメント：定常分布，時不変の話もここでもう一回簡単に触れたい】
+% \item 各橋梁は共通の年間補修需要発生確率 \(q\) を持ち，補修需要は橋梁間で独立に発生する．
+% \item 同一年度かつ同一地域内で発生した補修需要は，工種や施工条件にかかわらず，上限 \(L\) まで同一契約に含められる．
+% \item 管理エリアの地理的な広がりは，エリア内の最大橋梁間距離によって表す．
+% \item 地域数 \(M\) は外生的に与える．また，橋梁を点として扱い，地域間の橋梁数の均衡や面的な区域の連続性は制約しない．
+% \end{enumerate}
+
+% したがって，本モデルによって得られる地域分割は，補修需要の契約集約という観点から管理エリアの候補を示すものであり，実際の共同発注区域を直接決定するものではない．
+
+
+
+\section{Application Example}
+
+% \subsection{Data and Study Area}
+
+% %健全度はcondition stateに訳を統一したい
+
+% 本章では，前章で構築したモデルを，日本の宮城県内の6市町が管理するRC橋322橋へ適用する．劣化推移確率の推定には，国交省の提供する全国道路施設点検データベースから抽出した宮城県内のRC橋5,525橋と，道路メンテナンス年報に収録された点検履歴を用いる\cite{roadstructuresdb,roadmaintenance}．地域分割最適化の対象は，七ヶ宿町，白石市，蔵王町，川崎町，村田町および大河原町が管理する322橋である．Figure~\ref{fig:study_area}に対象地域と橋梁位置を示す．現行の管理区分では，これら6市町がそれぞれの橋梁を管理しており，行政界が近接する橋梁群の発注単位を分けている．
+
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=0.82\linewidth]{figures/study_area.pdf}
+% \caption{Distribution of 322 RC bridges in the six municipalities.}
+% \label{fig:study_area}
+% \end{figure}
+
+% \subsection{Estimation of Transition and Repair-Demand Probabilities}
+
+% 対象6市町ごとに遷移確率を推定するには観測数が限られるため，同一の都道府県内で同じ点検制度の下にあるRC橋全体から，共通の年間推移確率を推定した．この共通の確率を対象322橋へ適用することで，劣化特性の地域差を捨象し，管理エリアの空間構成が契約集約機会に与える影響に焦点を当てる．
+
+% \subsubsection{Preparation of Transition Observations}
+
+% CTMCは，遷移前後の健全度とその間の経過年数から年間推移確率を推定する．このため，点検履歴を次の手順で遷移観測（\(a_{\ell},b_{\ell},\tau_{\ell}\)）へ変換した．
+% \begin{enumerate}
+% \item 各橋梁について，時系列上で連続する健全度判定の組を遷移観測として作成した．
+% \item 架設年が得られる橋梁については，架設時の健全度をIとみなした観測を最初の点検記録の前に追加し，架設から初回点検までの遷移を推定に用いた．
+% \item 健全度が改善する観測は，補修・更新の実施または点検判定の基準・解釈の差異を反映し，単調な劣化過程の仮定と整合しないため除外した．あわせて，30年を超える点検間隔の観測を除外した．
+% \end{enumerate}
+
+% Table~\ref{tab:transition_counts}に，IVを統合する前の健全度遷移の集計を示す．日本の道路橋定期点検では，健全度IIIは早期に措置を講ずべき状態，IVは緊急に措置を講ずべき状態に分類される\cite{mlit2014inspection}．本研究では，いずれも補修需要が発生した状態として扱うため，推定前にIVをIIIへ統合し，I，IIおよびIIIからなる3状態モデルを用いた．Figure~\ref{fig:inspection_interval}は，推定に用いた点検間隔の分布である．平均点検間隔は6.46年，中央値は5年であった．日本では2014年7月以降，橋梁の定期点検は5年に1回の頻度を法令で基本としている\cite{mlit2014inspection}が，本データには制度導入前の点検履歴と，架設から初回点検までの遷移も含まれるため，平均値は5年を上回る．
+
+% \begin{table}[t]
+% \centering
+% \caption{Counts of observed condition-state transitions ($n_{\mathrm{obs}}=7{,}628$).}
+% \label{tab:transition_counts}
+% \begin{tabular}{lrrrr}
+% \toprule
+%  & \multicolumn{4}{c}{To} \\
+% \cmidrule(lr){2-5}
+% From & I & II & III & IV \\
+% \midrule
+% I & 949 & 1323 & 82 & 0 \\
+% II & 0 & 4693 & 372 & 2 \\
+% III & 0 & 0 & 203 & 2 \\
+% IV & 0 & 0 & 0 & 2 \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=0.75\linewidth]{figures/inspection_interval.pdf}
+% \caption{Distribution of inspection intervals used for transition-probability estimation.}
+% \label{fig:inspection_interval}
+% \end{figure}
+
+% \subsubsection{Estimated Transition Probabilities and Repair-Demand Probability}
+
+% 前章で示したマルコフ劣化ハザードモデルを，前節の点検履歴へ適用した．本研究では説明変数を定数項のみとし，宮城県内RC橋に共通する1年間の推移確率行列を推定した．判定IVをIIIへ統合した3状態モデルの推移確率行列は，
+% \begin{linenomath} \begin{equation}
+% P =
+% \left(
+% \begin{array}{ccc}
+% 0.9132 & 0.0862 & 0.0006 \\
+% 0 & 0.9857 & 0.0143 \\
+% 0 & 0 & 1
+% \end{array}
+% \right).
+% \end{equation}\end{linenomath}
+% となった．状態IIIを補修対象状態とし，補修後に状態Iへ回復する更新過程を仮定する．前章で定義した定常分布と補修状態への遷移確率の関係から，単一橋梁の定常状態における年間補修需要発生確率は，
+% \begin{linenomath} \begin{equation}
+% q=0.0123
+% \end{equation}\end{linenomath}
+% と得られる（約1.23\%）．以降の分析では，この値を対象322橋へ共通に適用する．
+
+\subsection{Study Area, Data, and Repair-Demand Probability Estimation}
+
+The proposed methodology is applied to 322 reinforced-concrete (RC) bridges
+managed by six municipalities in Miyagi Prefecture, Japan. The bridges are
+managed by Shichikashuku Town, Shiroishi City, Zao Town, Kawasaki Town,
+Murata Town, and Ogawara Town. Figure~\ref{fig:study_area} shows the study
+area and bridge locations. Under the current management system, each
+municipality manages and procures repair works for its own bridges, so that
+administrative boundaries separate the procurement units of bridge groups
+that may be geographically close to one another.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/study_area.pdf}
+\caption{Distribution of 322 RC bridges in the six municipalities.}
+\label{fig:study_area}
+\end{figure}
+
+To estimate the deterioration process, inspection histories of 5,525 RC
+bridges in Miyagi Prefecture were obtained from the National Road Facility
+Inspection Database provided by the Ministry of Land, Infrastructure,
+Transport and Tourism (MLIT), together with inspection records reported in
+the Road Maintenance Annual Reports
+\cite{roadstructuresdb,roadmaintenance}. The inspection records used in this
+study cover the period from 2014 to 2025. Because the number of transition
+observations available for each of the six municipalities is limited, a common
+CTMC deterioration model is estimated using RC bridges throughout Miyagi
+Prefecture, which are subject to the same inspection system. Applying this
+common deterioration process to the 322 target bridges abstracts from regional
+heterogeneity in deterioration characteristics and allows the analysis to
+focus on how the spatial configuration of management areas affects
+opportunities for contract bundling.
+
+The CTMC deterioration model developed in the previous section is estimated
+using pairs of condition states observed at different times together with the
+elapsed time between the corresponding inspections. The inspection histories
+were therefore converted into transition observations
+\((a_{\ell},b_{\ell},\tau_{\ell})\) as follows:
+\begin{enumerate}
+\item For each bridge, condition states observed at two consecutive
+inspections in chronological order were paired to construct a transition
+observation.
+\item For bridges with known construction years, an initial observation
+corresponding to condition state 1 at the time of construction was added
+before the first inspection record, and the transition from construction to
+the first inspection was included in the estimation.
+\item Observations showing an improvement in condition state were excluded
+because they may reflect repair or rehabilitation activities or differences
+in inspection criteria or interpretation and are inconsistent with the
+assumed monotonic deterioration process. Observations with inspection
+intervals exceeding 30 years were also excluded.
+\end{enumerate}
+These preprocessing steps yielded 7,628 transition observations from the
+inspection histories of 5,525 bridges.
+
+The Japanese periodic road-bridge inspection system classifies bridge
+conditions into four inspection ratings, I--IV. For consistency with the
+condition-state notation used in the methodology, these ratings are
+represented as condition states 1--4, respectively, in the preparation of
+transition observations. Table~\ref{tab:transition_counts} summarizes the
+observed transitions. Inspection rating III indicates a condition requiring remedial action at an
+early stage, whereas rating IV indicates a condition requiring urgent remedial
+action \cite{mlit2014inspection}. Because both are treated in this study as
+conditions in which repair demand has arisen, condition state 4 was merged
+into condition state 3 before model parameter estimation. The resulting CTMC deterioration
+model therefore consists of condition states 1, 2, and 3, with state 3
+representing the repair-demand state.
+Figure~\ref{fig:inspection_interval} shows the distribution of inspection
+intervals used for estimation. The mean inspection interval was 6.46 years,
+and the median was 5 years. Since 2014, periodic bridge inspections in Japan
+have, in principle, been conducted at five-year intervals
+\cite{mlit2014inspection}. The estimation data, however, also include
+transitions from bridge construction to the first inspection, which can span
+longer periods. Consequently, the mean inspection interval exceeds five
+years.
+
+\begin{table}[t]
+\centering
+\caption{Counts of observed condition-state transitions before merging
+condition state 4 into condition state 3
+($n_{\mathrm{obs}}=7{,}628$).}
+\label{tab:transition_counts}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{4}{c}{To} \\
+\cmidrule(lr){2-5}
+From & 1 & 2 & 3 & 4 \\
+\midrule
+1 & 949 & 1323 & 82 & 0 \\
+2 & 0 & 4693 & 372 & 2 \\
+3 & 0 & 0 & 203 & 2 \\
+4 & 0 & 0 & 0 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/inspection_interval.pdf}
+\caption{Distribution of inspection intervals used for transition-probability estimation.}
+\label{fig:inspection_interval}
+\end{figure}
+
+The CTMC deterioration model was estimated from the transition observations
+described above. The transition rates were assumed to be common across RC
+bridges in Miyagi Prefecture, without bridge-specific covariates. The
+resulting one-year transition probability matrix for the three-state model is
+\begin{linenomath}
+\begin{equation}
+\bm{P}
+=
+\left(
+\begin{array}{ccc}
+0.9132 & 0.0862 & 0.0006 \\
+0 & 0.9857 & 0.0143 \\
+0 & 0 & 1
+\end{array}
+\right)
+\label{eq:estimated_P}
+\end{equation}
+\end{linenomath}
+Under the corrective maintenance policy defined in the previous section,
+condition state 3 is treated as the repair-demand state, and a bridge reaching
+state 3 is restored to condition state 1 after repair. Using the stationary
+renewal process defined in the methodology, the annual repair-demand
+probability for an individual bridge is obtained as \(q=0.0123\),
+which corresponds to approximately 1.23\%. This probability is applied
+commonly to all 322 bridges in the subsequent analysis.
+
+% \subsection{Numerical Properties of the Expected Number of Contracts}
+
+% Figure~\ref{fig:expected_contracts_by_limit}は，推定した補修需要発生確率 \(q\) の下で，前章で導出した期待契約件数関数 \(f(N,L)\) を地域内橋梁数 \(N\) と同時発注上限 \(L\) の関数として計算した結果である．地域内の補修対象橋梁数を \(X\sim\mathrm{Binomial}(N,q)\) とすると，\(L=1\) では \(X\) 件の補修需要に対して \(X\) 件の契約が必要であるため，期待契約件数は \(E[X]=Nq\) となる．これに対し，\(L>1\) では，同一地域・同一年度に発生した複数の補修需要を同一契約へ含められるため，\(N\) の増加に伴う期待契約件数の増加は小さくなる．
+
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=0.78\linewidth]{figures/expected_contracts_by_bundle_limit.pdf}
+% \caption{Expected annual number of contracts \(f(N,L)\) by number of bridges \(N\) and bundling limit \(L\).}
+% \label{fig:expected_contracts_by_limit}
+% \end{figure}
+
+% 特に，地域内橋梁数が小さい場合は，同一年度に複数の補修需要が生じる確率が低く，バンドリングの機会は限られる．一方，\(N\) が増えると複数の需要が同時に発生する可能性が高まり，\(L\) を大きく設定するほど期待契約件数を抑えられる．これは，本モデルにおいて管理エリアを統合して橋梁数を増やすことが，契約集約機会の増加につながるメカニズムを表している．【コメント：この数百という数字が実際に容易に起こり得る数字であるのがとても大事（3つ目の貢献に対応）．本研究はこれ（数千でも数万でもなく数百というオーダー感）を初めて明らかにして，現実世界でバンドリングのためのエリア分割が実務的に有用となることの基礎的根拠を初めて提示している．】
+
+% Figure~\ref{fig:expected_contracts_scaling}は，この関係を \(N=1,\ldots,1000\) の範囲で示したものであり，対象322橋への適用範囲を超えて期待契約件数関数の一般的な性質を確認する．Figure~\ref{fig:expected_contracts_scaling}(a)は，年間に二つ以上の補修需要が発生する確率
+% \begin{linenomath} \begin{equation}
+% \Pr(X\geq2)=1-(1-q)^N-Nq(1-q)^{N-1}
+% \end{equation}\end{linenomath}
+% を示す．\(L\geq2\) の下でこの事象が生じることは，本モデルにおいて複数案件を同一契約に集約できるための必要条件である．したがって，同図は確率的な補修需要の下で，どの程度の管理橋梁数からバンドリング機会が生じ得るかを示す．\(N=322\) ではその確率は90.8\%である一方，\(N=50\) では12.7\%にとどまる．
+
+% Figure~\ref{fig:expected_contracts_scaling}(b)は，個別発注（\(L=1\)）を基準とする期待契約件数の低減率
+% \begin{linenomath} \begin{equation}
+% \rho(N,L)=1-\frac{f(N,L)}{Nq}
+% \end{equation}\end{linenomath}
+% を示す．点線は，\(N\) の増加に伴う低減率の漸近上限 \(1-1/L\) である．\(L\) が大きいほど達成可能な低減率の上限は高くなるが，橋梁数の増加に伴う低減率の改善は次第に緩やかになる．
+
+% Figure~\ref{fig:expected_contracts_saturation}は，各 \(L\) の上限に対する到達率
+% \begin{linenomath} \begin{equation}
+% \eta(N,L)=\frac{\rho(N,L)}{1-1/L}
+% \end{equation}\end{linenomath}
+% を示す．この指標により，同時発注上限が異なる場合にも，橋梁数を増やすことによって得られる契約集約効果がどの程度まで実現しているかを比較できる．\(L=3,5,7,10\) のいずれにおいても，到達率が90\%に達する橋梁数は394橋から434橋の範囲にある．主分析の \(L=5\) では，\(N=322\) における低減率は69.9\%であり，理論上限80\%の87.4\%に相当する．到達率80\%および90\%に達する橋梁数はそれぞれ226橋および397橋である．したがって，橋梁数の増加による契約集約効果はおおむね100橋から300橋の範囲で大きく高まり，400橋程度以降も改善は続くものの，その限界的な効果は緩やかになる．【コメント(再掲)：この数百という数字が実際に容易に起こり得る数字であるのがとても大事（3つ目の貢献に対応）．本研究はこれ（数千でも数万でもなく数百というオーダー感）を初めて明らかにして，現実世界でバンドリングのためのエリア分割が実務的に有用となることの基礎的根拠を初めて提示している．】
+
+% \begin{figure}[t]
+% \centering
+% \begin{minipage}{0.49\linewidth}
+% \centering
+% \includegraphics[width=\linewidth,viewport=0 0 370 322,clip]{figures/expected_contracts_scaling_analysis.pdf}
+% \end{minipage}
+% \begin{minipage}{0.49\linewidth}
+% \centering
+% \includegraphics[width=\linewidth,viewport=370 0 745 322,clip]{figures/expected_contracts_scaling_analysis.pdf}
+% \end{minipage}
+% \caption{(a) Probability of bundling opportunities and (b) reduction in expected contracts as the number of bridges in an area increases.}
+% \label{fig:expected_contracts_scaling}
+% \end{figure}
+
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=0.78\linewidth]{figures/expected_contracts_saturation.pdf}
+% \caption{Attainment of the theoretical reduction limit as the number of bridges in an area increases.}
+% \label{fig:expected_contracts_saturation}
+% \end{figure}
+
+\subsection{Numerical Properties of the Expected Number of Contracts}
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/expected_contracts_by_bundle_limit.pdf}
+\caption{Expected annual number of contracts \(f(N,L)\) by number of bridges \(N\) in a management area and bundling limit \(L\).}
+\label{fig:expected_contracts_by_limit}
+\end{figure}
+
+Figure~\ref{fig:expected_contracts_by_limit} shows the expected annual number
+of contracts \(f(N,L)\) as a function of the
+number of bridges \(N\) in a management area and the contract-bundling limit
+\(L\), using the estimated annual repair-demand probability \(q\). Let
+\(X\sim\mathrm{Binomial}(N,q)\) denote the number of bridges requiring repair
+within a management area in one year. When \(L=1\), each repair demand
+requires an individual contract, so that the expected number of contracts is
+\(\mathrm{E}[X]=Nq\). In contrast, when \(L>1\), multiple repair demands
+arising within the same management area and the same year can be included in
+a single contract. Consequently, the expected number of contracts increases
+more slowly with \(N\).
+As shown in Figure~\ref{fig:expected_contracts_by_limit}, when the number of
+bridges in a management area is small, the probability that multiple repair
+demands arise in the same year is low, and opportunities for contract bundling
+are therefore limited. As \(N\) increases, multiple repair demands are more
+likely to arise within the same year, and larger values of \(L\) allow these
+demands to be consolidated into fewer contracts. The patterns shown in
+Figure~\ref{fig:expected_contracts_by_limit} thus illustrate the basic
+mechanism through which enlarging a management area can increase opportunities
+for contract bundling in the proposed model.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/expected_contracts_scaling_analysis_a.pdf}
+\caption{Probability of two or more repair demands within one year.}
+\label{fig:expected_contracts_scaling_a}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/expected_contracts_scaling_analysis_b.pdf}
+\caption{Reduction rate in the expected annual number of contracts.}
+\label{fig:expected_contracts_scaling_b}
+\end{subfigure}
+\caption{Effects of management scale on contract bundling.}
+\label{fig:expected_contracts_scaling}
+\end{figure}
+
+In Figure~\ref{fig:expected_contracts_scaling}, we examine this relationship over
+\(N=1,\ldots,1000\), extending beyond the 322 bridges considered in the
+districting application to characterize the general numerical properties of
+the expected-contract function. Figure~\ref{fig:expected_contracts_scaling}(a)
+shows the probability that two or more repair demands arise within the same
+year:
+\begin{linenomath}
+\begin{equation}
+\Pr(X\geq2)
+=
+1-(1-q)^N-Nq(1-q)^{N-1}
+\label{eq:prob_multiple_repairs}
+\end{equation}
+\end{linenomath}
+For \(L\geq2\), the occurrence of this event is a necessary condition for
+multiple repair demands to be consolidated into a single contract under the
+proposed model. The figure therefore indicates the management scale at which
+opportunities for bundling begin to arise under stochastic repair demand.
+For \(N=322\), the probability is 90.8\%, whereas it is only 12.7\% for
+\(N=50\).
+
+Figure~\ref{fig:expected_contracts_scaling}(b) shows the reduction rate in the
+expected annual number of contracts relative to individual procurement
+(\(L=1\)):
+\begin{linenomath}
+\begin{equation}
+\rho(N,L)
+=
+1-\frac{f(N,L)}{Nq}
+\label{eq:reduction_rate}
+\end{equation}
+\end{linenomath}
+The dashed lines indicate the asymptotic upper bound \(1-1/L\) as \(N\)
+increases. A larger \(L\) yields a higher attainable reduction, while the
+incremental improvement obtained by increasing \(N\) gradually diminishes.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/expected_contracts_saturation.pdf}
+\caption{Attainment of the theoretical upper bound on the reduction rate as the number of bridges in a management area increases.}
+\label{fig:expected_contracts_saturation}
+\end{figure}
+
+Figure~\ref{fig:expected_contracts_saturation} shows the share of this
+theoretical upper bound that is attained:
+\begin{linenomath}
+\begin{equation}
+\eta(N,L)
+=
+\frac{\rho(N,L)}{1-1/L}\quad\quad(L\geq 2)
+\label{eq:attainment_rate}
+\end{equation}
+\end{linenomath}
+This measure allows the extent to which the attainable contract-consolidation
+effect has been realized through an increase in \(N\) to be compared across
+different values of \(L\). For \(L=3,5,7,\) and \(10\), the number of bridges
+required to attain 90\% of the corresponding theoretical upper bound ranges
+from 394 to 434. For the main setting of \(L=5\), the reduction rate at
+\(N=322\) is 69.9\%, corresponding to 87.4\% of the theoretical upper bound
+of 80\%. The numbers of bridges required to attain 80\% and 90\% of this
+upper bound are 226 and 397, respectively.
+
+These results show that the contract-consolidation effect increases
+substantially as the management scale expands from approximately 100 to 300
+bridges, while further improvement beyond approximately 400 bridges becomes
+more gradual. Importantly, the scale at which a large share of the attainable
+bundling effect is realized is therefore on the order of several hundred
+bridges, rather than thousands of bridges. This is a practically attainable
+management scale for groups of bridges such as those considered in this
+study. The analysis thus provides quantitative evidence that enlarging management areas for contract bundling can be practically relevant at realistic bridge-management scales.
+
+
+
+
+
+\subsection{Districting Optimization}
+
+\subsubsection{Optimization Settings and Computational Implementation}
+
+The districting optimization model formulated in the previous section was
+applied to the 322 target bridges. The bridges were assigned to \(M\)
+management areas so as to minimize the total expected annual number of
+contracts across the management areas. Great-circle distances calculated from
+the geographical coordinates of the bridges were used as the bridge-to-bridge
+distances \(d_{i,j}\). The distance limit \(D\), representing the allowable
+geographical extent of a management area, was varied from 15 to 50 km in
+5-km increments to cover a range from restrictive to relatively relaxed
+geographical constraints. The number of management areas \(M\) was varied
+from 1 to 6, spanning complete consolidation into a single management area
+through the current number of municipal management units. To focus the
+districting analysis on the effects of \(D\) and \(M\), the contract-bundling
+limit was fixed at \(L=5\) as a representative scenario. The effect of varying
+\(L\) was examined separately in the preceding management-scale analysis.
+
+For comparison, the current districting configuration of the six
+municipalities was used as the benchmark. The expected annual number of
+contracts was calculated for each municipality according to the number of
+bridges under its current districting, and these values were summed over the
+six municipalities. Using the same annual repair-demand probability \(q\) and
+contract-bundling limit \(L=5\) as in the optimization analysis, the expected
+annual number of contracts under the current districting configuration was
+2.5883.
+
+Because the expected-contract function \(f(N,L)\) is nonlinear with respect
+to the number of bridges \(N\) in a management area, it was implemented using
+a piecewise-linear (PWL) representation to solve the optimization problem in Eq.~(\ref{eq:districting_model}). Function values at every integer
+\(N=1,\ldots,322\) were used as breakpoints. The resulting mixed-integer
+optimization problem was implemented in Python and solved using Gurobi
+Optimizer. Because the number of bridges assigned to each management area
+takes only integer values, the PWL representation coincides exactly with the
+original expected-contract function at every feasible value of \(N\).
+
+% \subsection{Districting Optimization Results}
+
+% \subsubsection{Sensitivity to Distance Limit and Number of Districts}
+
+% Figure~\ref{fig:dm_sensitivity}は，距離上限 \(D\) と地域数 \(M\) のすべての可解ケースについて，年間期待契約件数を示したものである．破線は現行の6市町による管理区分を基準として計算した期待契約件数である．すべての可解ケースで，行政界に基づく現行管理よりも期待契約件数は小さい．距離上限を緩和するにつれて，各地域数における期待契約件数は低下する．これは，より離れた橋梁を同一管理エリアに含めることで，契約バンドリングの候補が増えるためである．
+
+% 地域数の影響は，距離上限と橋梁の空間分布の組合せに依存する．本研究では地域数を実務上の外生的な条件として与え，距離上限と併せて地域分割案を比較する．
+
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=0.82\linewidth]{figures/dm_sensitivity.pdf}
+% \caption{Expected annual number of contracts by distance limit \(D\) and number of districts \(M\).}
+% \label{fig:dm_sensitivity}
+% \end{figure}
+
+% Table~\ref{tab:optimization_results}には，各距離上限について期待契約件数が最小となる地域数を示す．最も厳しい \(D=15\) kmでも，行政界に依らない割当によって期待契約件数は2.0871件となり，現行管理より19.4\%低い．距離上限を緩和するにつれて最小値は低下し，\(D\geq40\) kmでは全322橋を一つの管理エリアに含める解が得られる．このとき期待契約件数は1.1933件であり，現行管理と比べて53.9\%低い．これらの結果は，行政界を越えて近接する橋梁を同一の管理エリアへ割り当てることが，地理的制約の下でも契約集約効果を高め得ることを示している．
+
+% \begin{table}[t]
+% \centering
+% \caption{Comparison between current management and optimized districting solutions.}
+% \label{tab:optimization_results}
+% \begin{tabular}{lrr}
+% \toprule
+% Scenario & Expected contracts & Reduction from current management \\
+% \midrule
+% Current management & 2.5883 & 0.0\% \\
+% \(D=15\) km, \(M=6\) & 2.0871 & 19.4\% \\
+% \(D=20\) km, \(M=5\) & 1.7912 & 30.8\% \\
+% \(D=25\) km, \(M=3\) & 1.5677 & 39.4\% \\
+% \(D=30\) km, \(M=3\) & 1.4162 & 45.3\% \\
+% \(D=35\) km, \(M=3\) & 1.2620 & 51.2\% \\
+% \(D \geq 40\) km, \(M=1\) & 1.1933 & 53.9\% \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+\subsubsection{Overall Optimization Results}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/dm_sensitivity_a.pdf}
+\caption{All feasible combinations of \(D\) and \(M\).}
+\label{fig:dm_sensitivity_a}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/dm_sensitivity_b.pdf}
+\caption{Detail for \(D\geq40\) km.}
+\label{fig:dm_sensitivity_b}
+\end{subfigure}
+\caption{Expected annual number of contracts by distance limit \(D\) and
+number of management areas \(M\).}
+\label{fig:dm_sensitivity}
+\end{figure}
+
+Figure~\ref{fig:dm_sensitivity} summarizes the expected annual number of
+contracts for all feasible combinations of the distance limit \(D\) and the
+number of management areas \(M\). Some combinations with small \(D\) and
+small \(M\) are infeasible because the 322 bridges cannot be assigned to the
+specified number of management areas while satisfying the maximum within-area
+distance constraint. These infeasible combinations are therefore not shown
+in the figure. The dashed line indicates the expected annual number of
+contracts under the current districting configuration of the six
+municipalities. For all feasible combinations of \(D\) and \(M\), the
+optimized bridge assignments yield a lower expected number of contracts than
+the current districting configuration.
+
+For a fixed \(M\), the expected number of contracts decreases or remains
+unchanged as the distance limit \(D\) is relaxed. A larger \(D\) expands the
+set of bridge combinations that can be assigned to the same management area,
+thereby increasing opportunities to consolidate repair demands into fewer
+contracts. The effect of \(M\), however, depends on the distance limit and the
+spatial distribution of the bridges. When the distance constraint is
+sufficiently loose, dividing the bridges into a larger number of management
+areas can slightly increase the expected number of contracts because repair
+demands are necessarily separated among multiple nonempty areas, reducing
+opportunities for bundling across those areas. This tendency can be observed,
+for example, for larger values of \(D\), where the solutions with \(M=6\)
+have slightly higher expected numbers of contracts than those with fewer
+management areas.
+As discussed in the methodology, \(M\) is treated as an exogenously specified
+scenario parameter rather than being determined solely by the expected number
+of contracts. Figure~\ref{fig:dm_sensitivity} therefore provides an overall
+comparison of the attainable districting outcomes under different
+combinations of geographical extent and number of management areas.
+
+\begin{table}[t]
+\centering
+\caption{Comparison between current districting and a solution with the lowest
+objective value for each distance limit.}
+\label{tab:optimization_results}
+\scalebox{0.79}{\begin{tabular}{lrrr}
+\toprule
+Scenario & Realized maximum distance [km] & Expected contracts
+& Reduction from current districting \\
+\midrule
+Current districting & 16.330 & 2.5883 & 0.0\% \\
+\(D=15\) km, \(M=6\) & 14.945 & 2.0871 & 19.4\% \\
+\(D=20\) km, \(M=5\) & 19.992 & 1.7912 & 30.8\% \\
+\(D=25\) km, \(M=3\) & 24.992 & 1.5677 & 39.4\% \\
+\(D=30\) km, \(M=3\) & 29.781 & 1.4162 & 45.3\% \\
+\(D=35\) km, \(M=3\) & 34.877 & 1.2620 & 51.2\% \\
+\(D\geq40\) km, \(M=1\) & 39.590 & 1.1933 & 53.9\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+To summarize the smallest objective value among the values of \(M\) considered for each distance limit, Table~\ref{tab:optimization_results} reports the
+smallest expected annual number of contracts for each \(D\), together with
+the realized maximum within-area distance evaluated by \(R(\bm{x})\) for the
+corresponding bridge assignment. Because multiple assignments may attain the same minimum \(Z\), the reported
+\(R(\bm{x})\) corresponds to one such optimal assignment. 
+The expected-contract values in Table~\ref{tab:optimization_results} form the lower envelope of the
+results shown in Figure~\ref{fig:dm_sensitivity} over the considered \(M\) scenarios.
+Even under the most restrictive distance limit of \(D=15\) km,
+the expected annual number of contracts is 2.0871, which is 19.4\% lower than
+under the current districting configuration. For \(D=15\)--35 km, the realized maximum distance of each reported solution remains close to the imposed distance limit. Across the reported solutions, as the distance limit is relaxed, the
+expected annual number of contracts decreases while the realized
+geographical extent increases.
+When \(D\geq40\) km, all 322 bridges can be assigned to a single management
+area, resulting in an expected annual number of contracts of 1.1933 and a
+realized maximum distance of 39.590 km. Further relaxation of \(D\) therefore
+does not change this solution.
+
+These results show that reassigning bridges across existing administrative
+boundaries can substantially increase opportunities for contract
+consolidation even under geographical constraints. They also indicate that the number of management areas yielding the lowest expected number of contracts depends on the allowable geographical extent of each area. The specific spatial configurations
+underlying selected solutions are examined in the following subsection.
+
+
+
+% \subsubsection{District-Level Breakdown of Illustrative Solutions}
+
+% Figure~\ref{fig:region_breakdown}は，選択した三つの解について，各地域の橋梁数と期待契約件数への寄与を示す．\(D=25\) km，\(M=3\) では，橋梁数277，35および10の3地域が形成され，それぞれの期待契約件数は1.0987，0.3522および0.1167件である．\(D=30\) km，\(M=2\) では，251橋および71橋からなる2地域が形成され，それぞれの期待契約件数は1.0484件および0.5858件である．距離上限を40 kmまで緩和すると，322橋を一つの地域に含めることが可能となり，期待契約件数は1.1933件となる．この内訳は，距離制約の緩和によってより大きい橋梁群を同一管理エリアへ含められ，契約集約効果が高まる過程を示している．
+
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=0.82\linewidth]{figures/region_breakdown.pdf}
+% \caption{District-level breakdown of expected contracts for illustrative solutions.}
+% \label{fig:region_breakdown}
+% \end{figure}
+
+% \subsubsection{Spatial Configurations of Illustrative Solutions}
+
+% Figure~\ref{fig:districting_maps}は，前節で取り上げた3ケースの橋梁割当を地図上に示す．\(D=25\) km，\(M=3\) の解では，中央から南東部に広がる277橋の地域に加え，西部の10橋と北部から東部にかけての35橋が別地域となる．地域構成は現行の市町境界と必ずしも一致せず，複数の管理主体に属する橋梁を同一の発注対象候補としている．
+
+% \(D=30\) km，\(M=2\) では，西部から南部に位置する71橋が別地域となる一方，残る251橋が一つの地域に集約される．\(D=40\) km，\(M=1\) では，対象322橋が同一地域に割り当てられる．この比較は，距離上限の緩和によって，行政界ではなく橋梁間の空間的近接性に基づく集約が進むことを示している．
+
+% 図中の面は，割り当てられた橋梁を基礎に作成したVoronoi分割であり，地域構成を視覚化するための補助表現である．本モデルが直接決定するのは各橋梁の地域への割当であり，連続した面としての管理区域境界を最適化するものではない．また，地域の連続性は制約していないため，同一地域に割り当てられた橋梁群が地図上で連続した区域を形成しない場合がある．したがって，図中のVoronoi面は実際の管理区域境界を示すものではなく，橋梁単位の割当を可視化したものである．
+
+% \begin{figure}[t]
+% \centering
+% \begin{minipage}{0.49\linewidth}
+% \centering
+% \includegraphics[width=\linewidth]{figures/districting_map_D25_M3.pdf}\\
+% (a) \(D=25\) km and \(M=3\).
+% \end{minipage}
+% \begin{minipage}{0.49\linewidth}
+% \centering
+% \includegraphics[width=\linewidth]{figures/districting_map_D30_M2.pdf}\\
+% (b) \(D=30\) km and \(M=2\).
+% \end{minipage}\\
+% \begin{minipage}{0.49\linewidth}
+% \centering
+% \includegraphics[width=\linewidth]{figures/districting_map_D40_M1.pdf}\\
+% (c) \(D=40\) km and \(M=1\).
+% \end{minipage}
+% \caption{Bridge assignments for illustrative distance limits and numbers of districts.}
+% \label{fig:districting_maps}
+% \end{figure}
+
+% 距離上限 \(D\) を15 kmから50 kmまで5 km刻みで，地域数 \(M\) を1から6まで変化させた．このうち可解であった36ケースの橋梁割当地図は，Appendix Aに示す．
+
+\subsubsection{Illustrative Districting Solutions}
+
+To illustrate the spatial configurations generated by the optimization model,
+three feasible optimized solutions are examined for
+\((D,M)=(25\textrm{ km},3)\), \((30\textrm{ km},2)\), and
+\((40\textrm{ km},1)\). These cases are selected to illustrate how bridge
+assignments and the sizes of management areas change across different
+combinations of the distance limit and the number of management areas.
+%Bridge-assignment maps for all 36 feasible combinations considered in the optimization analysis are provided in Appendix A.
+
+Figure~\ref{fig:districting_maps} shows the bridge assignments for the three
+selected solutions. For \(D=25\) km and \(M=3\), the solution consists of a
+large management area containing 277 bridges extending from the central to
+the southeastern part of the study area, together with two smaller management
+areas containing 10 bridges in the western part and 35 bridges extending from
+the northern to the eastern part. The resulting configuration does not
+necessarily follow the existing municipal boundaries, and bridges currently
+managed by different municipalities can be assigned to the same management
+area.
+For \(D=30\) km and \(M=2\), 71 bridges located mainly in the western and
+southern parts form one management area, while the remaining 251 bridges are
+assigned to the other. For \(D=40\) km and \(M=1\), all 322 bridges can be
+assigned to a single management area. Across these illustrative cases, the
+bridge assignments show how larger groups of bridges can be formed across
+existing administrative boundaries as the geographical and organizational
+conditions for districting are changed.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/districting_map_D25_M3.pdf}\\
+(a) \(D=25\) km and \(M=3\).
+\end{minipage}
+\begin{minipage}{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/districting_map_D30_M2.pdf}\\
+(b) \(D=30\) km and \(M=2\).
+\end{minipage}\\
+\begin{minipage}{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/districting_map_D40_M1.pdf}\\
+(c) \(D=40\) km and \(M=1\).
+\end{minipage}
+\caption{Bridge assignments for selected combinations of distance limit
+\(D\) and number of management areas \(M\).}
+\label{fig:districting_maps}
+\end{figure}
+
+The polygons shown in Figure~\ref{fig:districting_maps} are based on a
+Voronoi tessellation constructed from the assigned bridge locations and are
+used only as an auxiliary representation to visualize the management-area
+configuration. The optimization model directly determines the assignment of
+individual bridges to management areas rather than continuous geographical
+boundaries. Moreover, spatial contiguity is not imposed as a constraint, so
+bridges assigned to the same management area do not necessarily form a
+contiguous geographical region. The Voronoi polygons should therefore not be
+interpreted as actual management-area boundaries.
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/region_breakdown.pdf}
+\caption{Breakdown of the expected annual number of contracts by management
+area for selected districting solutions.}
+\label{fig:region_breakdown}
+\end{figure}
+
+Figure~\ref{fig:region_breakdown} further shows the number of bridges in each
+management area and its contribution to the expected annual number of
+contracts for the same three solutions. For \(D=25\) km and \(M=3\), the
+three management areas contain 277, 35, and 10 bridges, with corresponding
+expected annual numbers of contracts of 1.0987, 0.3522, and 0.1167,
+respectively. For \(D=30\) km and \(M=2\), the two management areas contain
+251 and 71 bridges, with corresponding expected annual numbers of contracts
+of 1.0484 and 0.5858. Thus, although the latter solution has fewer management
+areas and a larger distance limit, its total expected number of contracts is
+slightly higher than that for \(D=25\) km and \(M=3\). This does not
+contradict the monotonic effect of relaxing \(D\) for a fixed \(M\), because
+both \(D\) and \(M\) differ between these illustrative solutions. The management-area breakdown further shows that smaller management areas
+contribute relatively more to the expected number of contracts compared with
+their shares of the bridges, reflecting their more limited opportunities for
+contract bundling. When \(D=40\) km and \(M=1\), all 322 bridges are included
+in a single management area, yielding an expected annual number of contracts
+of 1.1933. From a practical perspective, these results indicate that the
+design of collaborative management areas should consider not only how many
+areas are formed, but also whether the resulting configuration creates
+sufficiently large pools of bridges to realize opportunities for contract
+bundling.
+
+
+
+
+\section{Conclusions}
+
+This study developed an optimization model that integrates stochastically
+arising bridge repair demands, contract bundling, and districting. Based on a
+CTMC deterioration model estimated from inspection data, the annual
+repair-demand probability for an individual bridge was derived, and the
+expected annual number of contracts was formulated as a function of the
+number of bridges in a management area and the contract-bundling limit.
+This expected number of contracts was then incorporated into the objective
+function to optimize bridge assignments to management areas under a maximum
+bridge-to-bridge distance constraint. The resulting framework links
+stochastically arising future repair demands to the evaluation of contract
+bundling while treating the configuration of management areas itself as a
+decision problem.
+
+The annual repair-demand probability was estimated from the inspection
+histories of 5,525 RC bridges in Miyagi Prefecture and applied to 322 bridges
+managed by six municipalities. Under the main contract-bundling limit of
+\(L=5\), the contract-consolidation effect increased substantially as the
+number of bridges in a management area increased from approximately 100 to
+300, while further improvements continued beyond approximately 400 bridges
+but became more gradual. For \(N=322\), the expected number of contracts was
+69.9\% lower than under individual procurement, corresponding to 87.4\% of
+the theoretical upper bound of 80\%. These results demonstrate, based on
+actual inspection data, that management scales at which substantial
+contract-consolidation effects emerge are on the order of several hundred
+bridges, a range that is practically attainable. In addition, for all feasible
+combinations of the distance limit and the number of management areas, the
+optimized bridge assignments yielded lower expected numbers of contracts than
+the current administrative districting. Among the numbers of management areas considered for each distance limit, the smallest expected number of contracts was 19.4--51.2\% lower than under the current administrative districting for \(D=15\)--35 km. For the reported solutions over this range, the realized maximum within-area distances were close to the imposed distance limits. When \(D\geq40\) km, all 322 bridges could be assigned to a single management area, yielding a maximum reduction of 53.9\%.
+Overall, the results show that enlarging the management scale can increase
+opportunities for contract consolidation and that further benefits can be
+obtained by reconfiguring management areas across existing administrative
+boundaries, even under geographical constraints.
+
+Several limitations of the present study suggest directions for future
+research. The scope of this study is the potential to consolidate repair
+demands into fewer contracts, and construction costs, bidding competition,
+and institutional coordination for joint procurement are not directly
+considered. Moreover, the resulting bridge assignments are conditional
+solutions based on the expected number of contracts and the geographical
+distance constraint and are not intended to directly determine actual joint
+procurement areas. Future work should account for differences in deterioration characteristics
+among bridges, for example through bridge-type-specific or covariate-dependent
+deterioration models, as well as dependence among repair demands. Because the
+present objective considers only the expected annual number of contracts,
+future work could also address procurement-capacity reliability, for example
+by imposing chance constraints on the probability that the annual number of
+contracts or associated management workload exceeds a prescribed capacity.
+Further extensions could incorporate spatial contiguity, work types and
+construction conditions, construction-cost economies of scale arising from
+bundled repairs, bidding competition, and institutional arrangements for
+joint procurement. Such extensions would enable the framework to support the
+design of practical wide-area collaboration and joint procurement areas.
+
+% 本研究では，確率的な橋梁補修需要，契約バンドリングおよび地域分割を統合した最適化モデルを構築した．点検データから推定したマルコフ推移確率に基づき，橋梁ごとの年間補修需要発生確率を導出した．さらに，地域内橋梁数と同時発注上限を引数とする期待契約件数の閉形式を目的関数へ組み込み，橋梁間距離の上限の下で橋梁の管理エリアへの割当を求めた．
+
+% 宮城県内のRC橋5,525橋の点検履歴から補修需要発生確率を推定し，6市町が管理する322橋へ適用した．主分析の同時発注上限\(L=5\)では，橋梁数の増加による契約集約効果はおおむね100橋から300橋の範囲で大きく高まり，400橋程度以降も改善は続くものの，限界的な効果は緩やかになった．322橋では，個別発注を基準とする期待契約件数の低減率は理論上限の87.4\%に到達した．また，距離上限と地域数の全可解ケースにおいて，行政界に基づく現行管理より期待契約件数が低下した．距離上限15 kmの条件でも期待契約件数は19.4\%低下し，40 km以上では322橋を一つの管理エリアへ含めることにより53.9\%低下した．この結果は，行政界を越えて空間的に近接する橋梁を同一の管理エリアへ割り当てることが，地理的制約の下でも契約集約機会を高め得ることを示す．
+
+% 本研究の評価対象は，補修需要をより少ない契約単位へ集約できる可能性であり，施工費，入札競争性および共同発注における制度的調整は直接扱っていない．また，得られる橋梁割当は，期待契約件数と距離制約に基づく条件付きの解であり，実際の共同発注区域を直接決定するものではない．実際の共同発注を検討する際には，地域の連続性，施工費や入札競争性，工種・施工条件，および共同発注における制度的調整を併せて考慮する必要がある．
+
+\section{Data availability statement}
+
+Some or all data, models, or code that support the findings of this study are available from the corresponding author upon reasonable request.
+
+\section{Acknowledgments}
+
+This work was supported by the Japan Society for the Promotion of Science (JSPS) KAKENHI [grant number: JP24K00998]; Council for Science, Technology and Innovation (CSTI), Cross-Ministerial Strategic Innovation Promotion Program (SIP), the 3rd period of SIP ``Smart Infrastructure Management System'' Grant Number JPJ012187 (Funding agency: Public Works Research Institute).
+
+
+
+%\clearpage
+% \appendix
+% \renewcommand{\section}{\secdef\Appendix\sAppendix}
+% \setcounter{figure}{0}
+% \renewcommand{\thefigure}{A\arabic{figure}}
+% \section*{Appendix A. Atlas of Districting Solutions}
+
+% Figure~\ref{fig:districting_atlas} presents the bridge assignments for all 36
+% feasible combinations of the distance limit \(D\) and the number of management
+% areas \(M\) considered in the districting analysis. The value \(Z\) shown in
+% each panel denotes the total expected annual number of contracts for the
+% corresponding districting solution, and the values in parentheses indicate the
+% numbers of bridges assigned to the individual management areas. The Voronoi
+% polygons are included only to aid visualization of the bridge assignments and
+% do not represent management-area boundaries determined by the optimization
+% model.
+
+% \begin{figure}[p]
+% \centering
+% \includegraphics[width=0.99\linewidth]{figures/districting_atlas.png}
+% \caption{Atlas of bridge assignments for all feasible combinations of
+% distance limit \(D\) and number of management areas \(M\) (\(L=5\)).}
+% \label{fig:districting_atlas}
+% \end{figure}
+
+\clearpage
+
+\begin{thebibliography}{99}
+
+\bibitem[\protect\citeauthoryear{}{Assaf and Assaad}{2023}]{assaf2023}
+Assaf, G., and R. H. Assaad. 2023. ``Key decision-making factors influencing bundling strategies: Analysis of bundled infrastructure projects.'' \textit{J. Infrastruct. Syst.} 29 (2). \url{https://doi.org/10.1061/JITSE4.ISENG-2225}
+
+\bibitem[\protect\citeauthoryear{}{Assaf et al.}{2024}]{assaf2024}
+Assaf, G., R. H. Assaad, and F. Karaa. 2024. ``Identifying the opportunities and challenges of project bundling: Modeling and discovering key patterns using unsupervised machine learning.'' \textit{J. Infrastruct. Syst.} 30 (1). \url{https://doi.org/10.1061/JITSE4.ISENG-2299}
+
+\bibitem[\protect\citeauthoryear{}{Chen et al.}{2025}]{Chen2025}
+Chen, W., A. X.-X. Yuan, and P. Lin. 2025. ``Cross-jurisdictional collaborative deterioration modeling via hierarchical Bayesian transfer learning.'' \textit{Comput.-Aided Civ. Infrastruct. Eng.} 40 (31): 6456--6474. \url{https://doi.org/10.1111/mice.70159}
+
+\bibitem[\protect\citeauthoryear{}{Dai et al.}{2026}]{Dai2026}
+Dai, L., J. Liu, Z. Gong, and L. Wang. 2026. ``Optimisation for multi-level group maintenance strategy of bridge system based on GA-A.'' \textit{Struct. Infrastruct. Eng.}: 1--15. \url{https://doi.org/10.1080/15732479.2026.2658153}
+
+\bibitem[\protect\citeauthoryear{}{FHWA}{2019}]{fhwa2019}
+FHWA (Federal Highway Administration). 2019. \textit{Bridge bundling guidebook: An efficient and effective method for maintaining and improving bridge assets}. Washington, DC: U.S. Department of Transportation.
+
+\bibitem[\protect\citeauthoryear{}{FHWA}{2020}]{fhwafactsheet}
+FHWA (Federal Highway Administration). 2020. \textit{Project bundling fact sheet (EDC-5)}. Washington, DC: U.S. Department of Transportation.
+
+\bibitem[\protect\citeauthoryear{}{Golabi and Shepard}{1997}]{Golabi1997}
+Golabi, K., and R. Shepard. 1997. ``Pontis: A system for maintenance optimization and improvement of US bridge networks.'' \textit{Interfaces} 27 (1): 71--88. \url{https://doi.org/10.1287/inte.27.1.71}
+
+\bibitem[\protect\citeauthoryear{}{Gooijer}{2024}]{gooijer2024}
+Gooijer, N. J. C. 2024. ``Entity-based system dynamics for bridge asset management: Exploring the effects of spatial maintenance cluster strategies on infrastructure system performance.'' M.Sc. thesis, Delft, Netherlands: Delft University of Technology.
+
+\bibitem[\protect\citeauthoryear{}{Kalcsics and Rios-Mercado}{2019}]{kalcsics2019}
+Kalcsics, J., and R. Z. Rios-Mercado. 2019. ``Districting problems.'' In \textit{Location science}, 705--743. Cham, Switzerland: Springer International Publishing.
+
+\bibitem[\protect\citeauthoryear{}{K{\i}van\c{c} et al.}{2025}]{Kivanc2025}
+K{\i}van\c{c}, I., C. Fecarotti, N. Raassens, and G. J. van Houtum. 2025. ``Condition-based maintenance for multi-component systems: A scalable optimization model with two thresholds.'' \textit{Reliab. Eng. Syst. Saf.} 254: 110634. \url{https://doi.org/10.1016/j.ress.2024.110634}
+
+\bibitem[\protect\citeauthoryear{}{Madanat and Ben-Akiva}{1994}]{Madanat1994}
+Madanat, S., and M. Ben-Akiva. 1994. ``Optimal inspection and repair policies for infrastructure facilities.'' \textit{Transp. Sci.} 28 (1): 55--62. \url{https://doi.org/10.1287/trsc.28.1.55}
+
+\bibitem[\protect\citeauthoryear{}{Madanat et al.}{1995}]{Madanat1995}
+Madanat, S., R. Mishalani, and W. H. W. Ibrahim. 1995. ``Estimation of infrastructure transition probabilities from condition rating data.'' \textit{J. Infrastruct. Syst.} 1 (2): 120--125. \url{https://doi.org/10.1061/(ASCE)1076-0342(1995)1:2(120)}
+
+\bibitem[\protect\citeauthoryear{}{Medury and Madanat}{2013}]{Medury2013}
+Medury, A., and S. Madanat. 2013. ``Incorporating network considerations into pavement management systems: A case for approximate dynamic programming.'' \textit{Transp. Res. Part C Emerg. Technol.} 33: 134--150. \url{https://doi.org/10.1016/j.trc.2013.03.003}
+
+\bibitem[\protect\citeauthoryear{}{Mehranfar et al.}{2025}]{Mehranfar2025}
+Mehranfar, H., B. T. Adey, S. Moghtadernejad, and C. Fecarotti. 2025. ``Optimizing multicomponent intervention programs considering costs, interdependencies, possession windows, and service loss risks.'' \textit{J. Infrastruct. Syst.} 31 (3): 04025018. \url{https://doi.org/10.1061/JITSE4.ISENG-2615}
+
+\bibitem[\protect\citeauthoryear{}{MLIT}{2014}]{mlit2014inspection}
+MLIT (Ministry of Land, Infrastructure, Transport and Tourism). 2014. \textit{Guidelines for periodic inspection of road bridges}. Tokyo: MLIT. \url{https://www.mlit.go.jp/common/001260174.pdf}. (in Japanese)
+
+\bibitem[\protect\citeauthoryear{}{MLIT}{2025}]{mlit2025gunmane}
+MLIT (Ministry of Land, Infrastructure, Transport and Tourism). 2025. \textit{Guide to strategic management of a group of regional infrastructures for revitalization (group management)}, Ver. 1. Tokyo: MLIT. (in Japanese)
+
+\bibitem[\protect\citeauthoryear{}{MLIT}{n.d.a}]{roadstructuresdb}
+MLIT (Ministry of Land, Infrastructure, Transport and Tourism). n.d.a. ``National road facility inspection database.'' \url{https://road-structures-db.mlit.go.jp}. (in Japanese)
+
+\bibitem[\protect\citeauthoryear{}{MLIT}{n.d.b}]{roadmaintenance}
+MLIT (Ministry of Land, Infrastructure, Transport and Tourism). n.d.b. ``Road maintenance annual reports, FY2014--FY2024.'' \url{https://www.mlit.go.jp/road/sisaku/yobohozen/yobohozen_maint_index.html}. (in Japanese)
+
+\bibitem[\protect\citeauthoryear{}{Mizutani et al.}{2020}]{Mizutani2020}
+Mizutani, D., Y. Nakazato, and J. Lee. 2020. ``Network-level synchronized pavement repair and work zone policies: Optimal solution and rule-based approximation.'' \textit{Transp. Res. Part C Emerg. Technol.} 120: 102797. \url{https://doi.org/10.1016/j.trc.2020.102797}
+
+\bibitem[\protect\citeauthoryear{}{Mizutani and Yuan}{2023}]{Mizutani2023}
+Mizutani, D., and X. X. Yuan. 2023. ``Infrastructure deterioration modeling with an inhomogeneous continuous time Markov chain: A latent state approach with analytic transition probabilities.'' \textit{Comput.-Aided Civ. Infrastruct. Eng.} 38 (13): 1730--1748. \url{https://doi.org/10.1111/mice.12976}
+
+\bibitem[\protect\citeauthoryear{}{Mizutani et al.}{2025}]{Mizutani2025}
+Mizutani, D., S. Fukuyama, and K. Satsukawa. 2025. ``Optimal road facility spare parts location with continuum approximation.'' \textit{Transp. Res. Part C Emerg. Technol.} 174: 105109. \url{https://doi.org/10.1016/j.trc.2025.105109}
+
+\bibitem[\protect\citeauthoryear{}{Mizutani et al.}{2026}]{Mizutani2026}
+Mizutani, D., A. Kurabe, T. Saito, Y. Nakazato, T. Nakamura, and Y. Otake. 2026. ``Pavement performance prediction via a tabular foundation model.'' \textit{Comput.-Aided Civ. Infrastruct. Eng.} 49: 100097. \url{https://doi.org/10.1016/j.cacaie.2026.100097}
+
+\bibitem[\protect\citeauthoryear{}{Nakazato et al.}{2023}]{Nakazato2023}
+Nakazato, Y., D. Mizutani, and S. Fukuyama. 2023. ``Optimal repair policies for infrastructure systems with life cycle cost minimization and annual cost leveling.'' \textit{J. Infrastruct. Syst.} 29 (3): 04023021. \url{https://doi.org/10.1061/JITSE4.ISENG-2169}
+
+\bibitem[\protect\citeauthoryear{}{Novaes et al.}{2010}]{novaes2010}
+Novaes, A. G. N., E. M. Frazzon, B. Scholz-Reiter, and O. F. Lima Jr. 2010. ``A continuous districting model applied to logistics distribution problems.'' In \textit{Proc., XVI International Conference on Industrial Engineering and Operations Management}. S\~ao Carlos, Brazil.
+
+\bibitem[\protect\citeauthoryear{}{Obonguta et al.}{2026}]{Obonguta2026}
+Obonguta, F., D. Mizutani, N. Sovanneth, and K. Kaito. 2026. ``Transferability of pavement performance models: Evaluation of direct and updated Markov model transfer.'' \textit{Results Eng.} 29: 109020. \url{https://doi.org/10.1016/j.rineng.2026.109020}
+
+\bibitem[\protect\citeauthoryear{}{Prakash et al.}{2021}]{Prakash2021}
+Prakash, G., X. X. Yuan, B. Hazra, and D. Mizutani. 2021. ``Toward a big data-based approach: A review on degradation models for prognosis of critical infrastructure.'' \textit{J. Nondestruct. Eval. Diagn. Progn. Eng. Syst.} 4 (2): 021005. \url{https://doi.org/10.1115/1.4048787}
+
+\bibitem[\protect\citeauthoryear{}{Qiao}{2019}]{qiao2019}
+Qiao, Y. 2019. ``Bundling effects on contract performance of highway projects: Quantitative analysis and optimization framework.'' Ph.D. dissertation, West Lafayette, IN: Purdue University.
+
+\bibitem[\protect\citeauthoryear{}{Qiao et al.}{2026}]{qiao2026}
+Qiao, J. Y., Y. Guo, S. Seilabi, J. D. Fricker, and S. Labi. 2026. ``A proposed algorithm for identifying heuristic-optimal bundling strategies.'' \textit{Comput.-Aided Civ. Infrastruct. Eng.} 49: 100100. \url{https://doi.org/10.1016/j.cacaie.2026.100100}
+
+\bibitem[\protect\citeauthoryear{}{Webster}{2013}]{webster2013}
+Webster, G. R. 2013. ``Reflections on current criteria to evaluate redistricting plans.'' \textit{Polit. Geogr.} 32 (1): 3--14. \url{https://doi.org/10.1016/j.polgeo.2012.10.004}
+
+\end{thebibliography}
+
+\end{document}

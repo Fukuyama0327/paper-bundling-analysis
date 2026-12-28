@@ -1,0 +1,198 @@
+{
+  "created_at_utc": "2026-12-28T12:46:16.098149+00:00",
+  "purpose": "Inventory and verification of existing results; no new sensitivity analysis or optimization performed.",
+  "manuscript": {
+    "id": "ISENG-3352",
+    "submitted_pdf": "revision/ paper/ISENG-3352.pdf",
+    "pages": 44,
+    "manuscript_pages": 37,
+    "candidate_english_source": "paper/20261022_DL/main_en.tex",
+    "source_match_status": "Title, abstract, equations, Table 2 and conclusions inspected; complete source-to-submission equivalence not certified.",
+    "revision_due_date": "2027-02-11",
+    "revision_due_timezone_as_attached": "US-Eastern",
+    "formal_major_minor_decision": "Not specified in supplied email."
+  },
+  "baseline": {
+    "bridges": 322,
+    "municipality_counts": {
+      "大河原町": 103,
+      "白石市": 98,
+      "蔵王町": 64,
+      "村田町": 33,
+      "川崎町": 14,
+      "七ヶ宿町": 10
+    },
+    "q": 0.012329787974114258,
+    "L": 5,
+    "annual_individual_procurement_expected_contracts": 3.970191727664791,
+    "annual_current_districting_expected_contracts": 2.588321070916122,
+    "annual_one_area_expected_contracts": 1.1933267244554224,
+    "one_area_reduction_from_individual_percent": 69.94284391506402,
+    "one_area_reduction_from_current_percent": 53.895722680453595
+  },
+  "deterioration_input": {
+    "initial_population_reported": 5525,
+    "transition_observations": 7628,
+    "unique_bridges_after_preprocessing": 5145,
+    "four_prepared_scenarios_available": true,
+    "without_supply_transition_observations": 6539,
+    "parameter_t_values_saved": true,
+    "full_parameter_covariance_exported": false,
+    "q_confidence_interval_saved": false
+  },
+  "target_covariates": {
+    "construction_year_unknown": 197,
+    "construction_year_numeric": 125,
+    "processed_condition_counts": {
+      "2": 209,
+      "1": 105,
+      "3": 8
+    },
+    "raw_inspection_rating_missing": 1,
+    "bridge_length_in_target_processed_file": false
+  },
+  "optimization": {
+    "saved_feasible_cases": 36,
+    "all_saved_statuses": [
+      2
+    ],
+    "pwl_nodes_unique": [
+      322
+    ],
+    "max_absolute_pwl_minus_recomputed_objective": 2.678138e-06,
+    "runtime_seconds_by_M": [
+      {
+        "M": 1,
+        "count": 3,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.001,
+        "sum": 0.001
+      },
+      {
+        "M": 2,
+        "count": 5,
+        "min": 0.058,
+        "median": 0.062,
+        "max": 0.094,
+        "sum": 0.37
+      },
+      {
+        "M": 3,
+        "count": 6,
+        "min": 0.281,
+        "median": 0.49050000000000005,
+        "max": 2.487,
+        "sum": 5.452
+      },
+      {
+        "M": 4,
+        "count": 7,
+        "min": 1.123,
+        "median": 1.266,
+        "max": 60.152,
+        "sum": 76.648
+      },
+      {
+        "M": 5,
+        "count": 7,
+        "min": 0.406,
+        "median": 0.99,
+        "max": 254.206,
+        "sum": 272.988
+      },
+      {
+        "M": 6,
+        "count": 8,
+        "min": 0.484,
+        "median": 2.266,
+        "max": 7603.093,
+        "sum": 7844.639
+      }
+    ],
+    "runtime_includes_warm_start_presolve": false,
+    "total_runtime_and_warm_start_columns_in_saved_baseline": false,
+    "final_MIPGap_saved": false,
+    "ObjBound_saved": false,
+    "historical_configured_MIPGap_from_notes": 0.005,
+    "configured_gap_is_not_observed_final_gap": true,
+    "symmetry_breaking_size_order_constraints_in_current_solver_source": false,
+    "q_override_cli_in_current_solver_source": false,
+    "secondary_spatial_objective_in_current_solver_source": false,
+    "gurobipy_in_current_python": false
+  },
+  "verification": {
+    "existing_script": "scripts/compute_realized_radius.py",
+    "command": "python3 scripts/compute_realized_radius.py --output tmp/revision_review/realized_radius_verified.csv",
+    "objective_and_counts_match": "36/36",
+    "realized_diameter_le_D": "36/36",
+    "generated_rows_including_current": 37,
+    "csv_saved_as": "revision/evidence/baseline_realized_radius.csv"
+  },
+  "source_manifest": {
+    "revision/ paper/ISENG-3352.pdf": {
+      "bytes": 2040227,
+      "sha256": "96b7aa6ab089dbc97d9f5a470220eeea0d463d81d0b6bcf0a0b1009a45fdf721"
+    },
+    "paper/20261022_DL/main_en.tex": {
+      "bytes": 122042,
+      "sha256": "545fa89c26373b8aaf4480c9acd5dcd6fa345f32c0f9d12d51c5b74ad0bef8a2"
+    },
+    "paper/latex/main.tex": {
+      "bytes": 44707,
+      "sha256": "4e9934a25db44b3d50ef6b6ce0132b6b9253000f64bc18f26814d93d9f4852f7"
+    },
+    "paper/20261022_DL/main.tex": {
+      "bytes": 44919,
+      "sha256": "5c547e2e1388d4288b5233a4fe61ab53f662f2b668ec5dbab94c6879ee0cf873"
+    },
+    "data/processed/target_rc_bridges_322.csv": {
+      "bytes": 76198,
+      "sha256": "183f40e0c9085e4ddb538117cda9a4418c44d53880cb1ee1f371c688cba2de80"
+    },
+    "data/processed/optimization_results_exact_objective.csv": {
+      "bytes": 2956,
+      "sha256": "736c6f0f2750fe8234ff1d198fc667240fad1f1bdd94d4199acc426a9faba0ee"
+    },
+    "data/processed/districting_solutions_all36.pkl": {
+      "bytes": 196267,
+      "sha256": "774e2ed0998b52cfb4dd7f3e308b5367536eaef639b9b200c141c8f15fdb90db"
+    },
+    "data/processed/distance_matrix_322_20251208.pkl": {
+      "bytes": 836426,
+      "sha256": "036628eae3af4bdcf48f24808d8fccc92f428c24307bcb64e1062c41f8053e5c"
+    },
+    "data/processed/markov_input_20251207_200558/markov_input_with_supply_collapse.txt": {
+      "bytes": 212178,
+      "sha256": "1a93962e9c0029e88f7c1abfd9a4532b573d95cb26fb7e5a477916b0a93edd5d"
+    },
+    "src/bundling_analysis/expected_contracts.py": {
+      "bytes": 8979,
+      "sha256": "f3d03cc763f383ec79514ac050c3119e652076321422b046904fa2a1cffe6db7"
+    },
+    "scripts/run_gurobi_districting.py": {
+      "bytes": 16746,
+      "sha256": "1b64ae8cfdc7ff594b77db8d2ee805fc15f0839d997d002dd750c9cdc57df656"
+    }
+  },
+  "external_inputs": {
+    "root": "/Users/fukuyamashunichi/Library/CloudStorage/OneDrive-個人用/02_東北大学/03_博士課程/2025FY/03_研究テーマ検討/20251208_定期打ち合わせ",
+    "xroad_file_readable": true,
+    "matched_maintenance_file_readable": true,
+    "local_copy_in_data_external": false,
+    "covariates": {
+      "training": {
+        "requested_ids": 5145,
+        "matched_unique_ids": 5145,
+        "positive_bridge_lengths": 5145,
+        "numeric_construction_years": 3480
+      },
+      "target": {
+        "requested_ids": 322,
+        "matched_unique_ids": 322,
+        "positive_bridge_lengths": 322,
+        "numeric_construction_years": 125
+      }
+    }
+  }
+}

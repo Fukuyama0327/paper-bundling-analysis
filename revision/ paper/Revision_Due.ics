@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:ca7b2423-88cd-40c1-908c-e67a4eccdeeb
+SEQUENCE:0
+DTSTAMP:20270211T115959Z
+DTSTART;TZID=US-Eastern:20270211
+DTEND;TZID=US-Eastern:20270212
+ORGANIZER;CN="Journal of Infrastructure Systems":MAILTO:asceiseng@gmail.com
+SUMMARY:Revision Due
+DESCRIPTION:Revision of Optimal districting for contract bundling: evidence from bridg
+ e inspection data due to Journal of Infrastructure Systems
+END:VEVENT
+END:VCALENDAR
